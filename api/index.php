@@ -41,13 +41,35 @@ if (getenv('DB_URL') === false) {
     }
 }
 
-// Strip channel_binding from Neon URLs because vercel-php's bundled libpq may reject it.
+// Adapt Neon URLs for vercel-php's bundled libpq (no channel_binding and no TLS SNI).
 $dbUrl = getenv('DB_URL');
-if (is_string($dbUrl) && str_contains($dbUrl, 'channel_binding=')) {
-    $sanitizedDbUrl = preg_replace('/([?&])channel_binding=[^&]*(&|$)/', '$1', $dbUrl);
-    $sanitizedDbUrl = rtrim((string) $sanitizedDbUrl, '?&');
-    putenv("DB_URL={$sanitizedDbUrl}");
-    $_ENV['DB_URL'] = $_SERVER['DB_URL'] = $sanitizedDbUrl;
+if (is_string($dbUrl) && $dbUrl !== '') {
+    $parts = parse_url($dbUrl);
+    if (is_array($parts) && isset($parts['host']) && preg_match('/^(ep-[a-z0-9-]+?)(?:-pooler)?\..*\.neon\.tech$/i', $parts['host'], $matches) === 1) {
+        $endpointId = $matches[1];
+        $user = isset($parts['user']) ? rawurldecode($parts['user']) : '';
+        $pass = isset($parts['pass']) ? rawurldecode($parts['pass']) : '';
+
+        if ($pass !== '' && ! str_starts_with($pass, 'endpoint=')) {
+            $pass = 'endpoint='.$endpointId.'$'.$pass;
+        }
+
+        $queryParams = [];
+        if (isset($parts['query'])) {
+            parse_str($parts['query'], $queryParams);
+            unset($queryParams['channel_binding']);
+        }
+
+        $auth = rawurlencode($user).($pass !== '' ? ':'.rawurlencode($pass) : '');
+        $port = isset($parts['port']) ? ':'.$parts['port'] : '';
+        $path = $parts['path'] ?? '';
+        $query = $queryParams !== [] ? '?'.http_build_query($queryParams) : '';
+        $scheme = $parts['scheme'] ?? 'postgresql';
+
+        $sanitizedDbUrl = "{$scheme}://{$auth}@{$parts['host']}{$port}{$path}{$query}";
+        putenv("DB_URL={$sanitizedDbUrl}");
+        $_ENV['DB_URL'] = $_SERVER['DB_URL'] = $sanitizedDbUrl;
+    }
 }
 
 foreach ($serverlessDefaults as $key => $value) {
