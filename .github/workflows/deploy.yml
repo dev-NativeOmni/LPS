@@ -13,6 +13,8 @@ concurrency:
 env:
   PHP_VERSION: '8.5'
   NODE_VERSION: '24'
+  # Pinned so a new CLI release cannot break a deploy overnight; bump deliberately.
+  VERCEL_CLI_VERSION: '63.1.0'
 
 jobs:
   test:
@@ -82,11 +84,14 @@ jobs:
 
   deploy:
     needs: test
-    # Deploy only from main, and only once Render and Neon are set up (repo variable DEPLOY_ENABLED=true).
+    # Deploy only from main, and only once Vercel and Supabase are set up (repo variable DEPLOY_ENABLED=true).
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     environment: production
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
 
     steps:
       - uses: actions/checkout@v5
@@ -97,6 +102,11 @@ jobs:
           extensions: mbstring, dom, zip, intl, pdo_pgsql
           coverage: none
 
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
       - name: Cache Composer downloads
         uses: actions/cache@v4
         with:
@@ -104,10 +114,13 @@ jobs:
           key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
           restore-keys: composer-${{ runner.os }}-
 
-      - name: Install PHP dependencies
-        run: composer install --no-interaction --prefer-dist --no-progress --no-dev --ignore-platform-req=ext-gd
+      - name: Install dependencies
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress --no-dev --ignore-platform-req=ext-gd
+          npm ci
+          npm install --global "vercel@${VERCEL_CLI_VERSION}"
 
-      - name: Run database migrations on Neon
+      - name: Run database migrations
         env:
           DB_CONNECTION: pgsql
           DB_URL: ${{ secrets.DATABASE_MIGRATION_URL }}
@@ -115,13 +128,17 @@ jobs:
           CACHE_STORE: array
         run: php artisan migrate --force --no-interaction
 
-      - name: Trigger Render deploy
+      - name: Build and deploy to Vercel
         env:
-          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
-            echo "RENDER_DEPLOY_HOOK_URL secret is not set."
-            exit 1
-          fi
-          curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
-          echo "Render deploy triggered successfully."
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+          vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+
+      # Catches a deploy that went live but cannot boot (missing env var, bad config).
+      - name: Smoke test production
+        if: vars.PRODUCTION_URL != ''
+        env:
+          HEALTH_URL: ${{ vars.PRODUCTION_URL }}/up
+        run: curl -fsS --max-time 20 --retry 5 --retry-delay 10 --retry-all-errors -o /dev/null "$HEALTH_URL"

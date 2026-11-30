@@ -38,7 +38,11 @@ jobs:
             echo "up=true" >> "$GITHUB_OUTPUT"
           else
             echo "up=false" >> "$GITHUB_OUTPUT"
-            echo "hint=Periksa log di dashboard Render." >> "$GITHUB_OUTPUT"
+            if grep -q 'DEPLOYMENT_NOT_FOUND' body.txt 2>/dev/null; then
+              echo "hint=Domain ini tidak lagi terhubung ke deployment Vercel mana pun. Perbarui repository variable PRODUCTION_URL ke domain production yang aktif." >> "$GITHUB_OUTPUT"
+            else
+              echo "hint=Periksa log di dashboard Vercel." >> "$GITHUB_OUTPUT"
+            fi
           fi
           echo "HTTP $status dari $HEALTH_URL"
 
