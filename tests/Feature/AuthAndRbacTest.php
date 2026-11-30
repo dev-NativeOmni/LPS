@@ -167,7 +167,7 @@ class AuthAndRbacTest extends TestCase
         $storeResponse = $this->actingAs($admin)->post(route('users.store'), [
             'name' => 'Guru Baru',
             'username' => 'gurubaru',
-            'email' => 'gurubaru@myra.id',
+            'email' => 'gurubaru@lps.id',
             'password' => 'password123',
             'role' => User::ROLE_GURU,
         ]);

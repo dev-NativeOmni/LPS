@@ -1,6 +1,6 @@
-# LPS — Laporan Pembelajaran Siswa (Myra)
+# LPS — Laporan Pembelajaran Siswa
 
-> **Ringkasan Singkat:** **LPS (Laporan Pembelajaran Siswa)** (dengan nama aplikasi *Myra*) adalah platform web **SaaS Multi-Tenant** (satu aplikasi yang bisa melayani banyak pondok pesantren/sekolah Islam sekaligus) untuk mencatat **jurnal setoran tahfidz harian**, **penilaian bulanan lintas divisi** (Tahfidz, Kesantrian, Akademik, Administrasi), **cetak rapor PDF**, dan **portal wali murid** agar orang tua bisa memantau perkembangan anaknya dari mana saja.
+> **Ringkasan Singkat:** **LPS (Laporan Pembelajaran Siswa)** adalah platform web **SaaS Multi-Tenant** (satu aplikasi yang bisa melayani banyak pondok pesantren/sekolah Islam sekaligus) untuk mencatat **jurnal setoran tahfidz harian**, **penilaian bulanan lintas divisi** (Tahfidz, Kesantrian, Akademik, Administrasi), **cetak rapor PDF**, dan **portal wali murid** agar orang tua bisa memantau perkembangan anaknya dari mana saja.
 
 ---
 
@@ -20,7 +20,7 @@
 
 ## 1. Untuk Siapa Aplikasi Ini & Peran Pengguna (7 Role)
 
-Myra membagi hak akses secara ketat agar setiap pihak hanya melihat dan mengisi bagiannya masing-masing:
+LPS membagi hak akses secara ketat agar setiap pihak hanya melihat dan mengisi bagiannya masing-masing:
 
 | Peran (`role`) | Tugas & Hak Akses |
 | :--- | :--- |
@@ -37,7 +37,7 @@ Myra membagi hak akses secara ketat agar setiap pihak hanya melihat dan mengisi 
 ## 2. Fitur-Fitur Utama & Alur Kerja
 
 1. **Tenant Gateway (`/gateway` / `/portal/{token}`):**
-   - Setiap lembaga memiliki kode token unik (contoh: `MYRA-DEMO`, `ALHIKMAH-DEMO`). Pengguna memasukkan token lembaga terlebih dahulu sebelum login.
+   - Setiap lembaga memiliki kode token unik (contoh: `LPS-DEMO`, `ALHIKMAH-DEMO`). Pengguna memasukkan token lembaga terlebih dahulu sebelum login.
 2. **Konfigurasi Modul Penilaian Dinamis (`ModuleSetting`):**
    - Admin bebas menentukan indikator/kolom penilaian apa saja yang ingin dipakai pada 4 kategori: **Tahfidz**, **Kesantrian**, **Akademik**, dan **Administrasi**.
 3. **Jurnal Tahfidz Harian & Mode Spreadsheet:**
@@ -142,7 +142,7 @@ Di komputer lokal, proyek ini sudah dikonfigurasi agar langsung bisa berjalan me
 ## 7. Akun Demo Siap Pakai (Hasil Seeder)
 
 Setelah menjalankan `php artisan migrate --seed`, Anda dapat langsung masuk menggunakan:
-- **Token Lembaga:** `MYRA-DEMO` (atau `ALHIKMAH-DEMO`)
+- **Token Lembaga:** `LPS-DEMO` (atau `ALHIKMAH-DEMO`)
 - **Password semua akun demo:** `password`
 - **Username yang tersedia:** `superadmin`, `admin`, `guru`, `walikelas`, `kesantrian`, `tu`, `walimurid` (cek `database/seeders/SampleDataSeeder.php` untuk daftar lengkap).
 
@@ -174,4 +174,4 @@ Setelah menjalankan `php artisan migrate --seed`, Anda dapat langsung masuk meng
 - **Error `could not find driver` (SQLite):**
   - Aktifkan ekstensi `pdo_sqlite` dan `sqlite3` di file `php.ini` Anda.
 - **Error saat login tidak menemukan lembaga:**
-  - Pastikan Anda sudah menjalankan `php artisan migrate --seed` dan memasukkan token lembaga `MYRA-DEMO` di halaman Gateway.
+  - Pastikan Anda sudah menjalankan `php artisan migrate --seed` dan memasukkan token lembaga `LPS-DEMO` di halaman Gateway.

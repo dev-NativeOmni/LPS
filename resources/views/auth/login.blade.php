@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk - {{ $tenant?->name ?? 'Myra Reporting System' }}</title>
+    <title>Masuk - {{ $tenant?->name ?? 'LPS (Laporan Pembelajaran Siswa)' }}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -18,15 +19,17 @@
                 </div>
             @elseif($platformLogo)
                 <div class="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center bg-white shadow-xl mb-4 p-2 border border-slate-700/50">
-                    <img src="{{ $platformLogo }}" alt="Myra" class="max-h-full max-w-full object-contain">
+                    <img src="{{ $platformLogo }}" alt="LPS" class="max-h-full max-w-full object-contain">
+                </div>
+            @elseif($tenant)
+                <div class="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center font-extrabold text-white text-2xl shadow-xl mb-4"
+                     style="background-color: {{ $tenant->accent_color ?: '#059669' }}; box-shadow: 0 10px 25px -5px {{ ($tenant->accent_color ?: '#059669') }}66;">
+                    {{ mb_substr($tenant->name, 0, 1) }}
                 </div>
             @else
-                <div class="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center font-extrabold text-white text-2xl shadow-xl mb-4"
-                     style="background-color: {{ $tenant?->accent_color ?: '#059669' }}; box-shadow: 0 10px 25px -5px {{ ($tenant?->accent_color ?: '#059669') }}66;">
-                    {{ mb_substr($tenant?->name ?? 'Myra', 0, 1) }}
-                </div>
+                <x-lps-logo class="w-14 h-14 mx-auto mb-4 shadow-xl rounded-2xl" />
             @endif
-            <h1 class="text-2xl font-bold text-white tracking-tight">{{ $tenant?->name ?? 'Myra Reporting System' }}</h1>
+            <h1 class="text-2xl font-bold text-white tracking-tight">{{ $tenant?->name ?? 'LPS (Laporan Pembelajaran Siswa)' }}</h1>
             <p class="text-xs text-slate-400 mt-1">Platform Laporan Bulanan Santri & Evaluasi Berkala</p>
 
             @if($tenant)

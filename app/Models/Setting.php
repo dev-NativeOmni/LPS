@@ -78,7 +78,7 @@ class Setting extends Model
     }
 
     /**
-     * Get the public URL of the custom general platform Myra logo, or null if none is set.
+     * Get the public URL of the custom general platform LPS logo, or null if none is set.
      */
     public static function platformLogoUrl(): ?string
     {

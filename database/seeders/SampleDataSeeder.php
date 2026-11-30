@@ -22,7 +22,7 @@ class SampleDataSeeder extends Seeder
     {
         // 1. Institution Profile (Default Primary Tenant)
         $institution = Institution::firstOrCreate(
-            ['token' => 'MYRA-DEMO'],
+            ['token' => 'LPS-DEMO'],
             [
                 'name' => 'PONDOK PESANTREN CONTOH',
                 'sub_title' => 'Islamic Boarding School',
@@ -81,42 +81,42 @@ class SampleDataSeeder extends Seeder
             [
                 'name' => 'Ust. Fulan (Super Admin)',
                 'username' => 'superadmin',
-                'email' => 'superadmin@myra.id',
+                'email' => 'superadmin@lps.id',
                 'password' => Hash::make('password'),
                 'role' => User::ROLE_SUPER_ADMIN,
             ],
             [
                 'name' => 'Ustadzah Fatimah (Admin Operasional)',
                 'username' => 'admin',
-                'email' => 'admin@myra.id',
+                'email' => 'admin@lps.id',
                 'password' => Hash::make('password'),
                 'role' => User::ROLE_ADMIN,
             ],
             [
                 'name' => 'Ustadz Abdullah (Guru Tahfidz)',
                 'username' => 'guru',
-                'email' => 'guru@myra.id',
+                'email' => 'guru@lps.id',
                 'password' => Hash::make('password'),
                 'role' => User::ROLE_GURU,
             ],
             [
                 'name' => 'Ustadz Ibrahim (Wali Kelas)',
                 'username' => 'walikelas',
-                'email' => 'walikelas@myra.id',
+                'email' => 'walikelas@lps.id',
                 'password' => Hash::make('password'),
                 'role' => User::ROLE_WALI_KELAS,
             ],
             [
                 'name' => 'Ustadz Yusuf (Wali Asrama / Kesantrian)',
                 'username' => 'kesantrian',
-                'email' => 'kesantrian@myra.id',
+                'email' => 'kesantrian@lps.id',
                 'password' => Hash::make('password'),
                 'role' => User::ROLE_KESANTRIAN,
             ],
             [
                 'name' => 'Ustadzah Maryam (Staf TU & Keuangan)',
                 'username' => 'tu',
-                'email' => 'tu@myra.id',
+                'email' => 'tu@lps.id',
                 'password' => Hash::make('password'),
                 'role' => User::ROLE_TU,
             ],
@@ -225,7 +225,7 @@ class SampleDataSeeder extends Seeder
             foreach ($studentsList as $indexInClass => $data) {
                 $nis = sprintf('%02d%02d', $classNumber, $indexInClass + 1);
                 $parentUsername = 'walimurid'.$globalStudentIndex;
-                $parentEmail = 'walimurid'.$globalStudentIndex.'@myra.id';
+                $parentEmail = 'walimurid'.$globalStudentIndex.'@lps.id';
 
                 // A. Create Student
                 $student = Student::updateOrCreate(
@@ -296,7 +296,7 @@ class SampleDataSeeder extends Seeder
                         [
                             'name' => $data['parent'].' (Demo)',
                             'username' => 'walimurid',
-                            'email' => 'walimurid@myra.id',
+                            'email' => 'walimurid@lps.id',
                             'password' => Hash::make('password'),
                             'role' => User::ROLE_WALI_MURID,
                         ]

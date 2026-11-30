@@ -48,10 +48,14 @@ class InstitutionController extends Controller
 
         $validated['token'] = strtoupper($validated['token']);
 
-        $disk = Storage::disk(config('filesystems.uploads'));
-
         foreach (['logo', 'stamp', 'signature'] as $field) {
             if ($request->hasFile($field)) {
+                if (config('filesystems.uploads') === 's3' && empty(config('filesystems.disks.s3.bucket'))) {
+                    return redirect()->route('institution.edit')
+                        ->with('error', 'Penyimpanan file S3 belum dikonfigurasi di server.');
+                }
+
+                $disk = Storage::disk(config('filesystems.uploads'));
                 if ($institution->{"{$field}_path"}) {
                     $disk->delete($institution->{"{$field}_path"});
                 }

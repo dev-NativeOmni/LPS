@@ -38,13 +38,17 @@ jobs:
           AWS_DEFAULT_REGION: ${{ secrets.AWS_DEFAULT_REGION }}
           AWS_ENDPOINT: ${{ secrets.AWS_ENDPOINT }}
           AWS_BUCKET: ${{ secrets.AWS_BUCKET }}
-        run: aws s3 sync "s3://$AWS_BUCKET" backup/uploads --endpoint-url "$AWS_ENDPOINT" --only-show-errors
+        run: |
+          mkdir -p backup/uploads
+          if [ -n "$AWS_BUCKET" ] && [ -n "$AWS_ENDPOINT" ]; then
+            aws s3 sync "s3://$AWS_BUCKET" backup/uploads --endpoint-url "$AWS_ENDPOINT" --only-show-errors || echo "::warning::S3 upload sync skipped"
+          fi
 
       - name: Encrypt
         env:
           BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
-          name="myra-backup-$(TZ=Asia/Jakarta date +%Y%m%d-%H%M)"
+          name="lps-backup-$(TZ=Asia/Jakarta date +%Y%m%d-%H%M)"
           tar -czf "$name.tar.gz" -C backup .
           gpg --batch --yes --symmetric --cipher-algo AES256 \
             --passphrase-fd 0 --output "$name.tar.gz.gpg" "$name.tar.gz" <<< "$BACKUP_PASSPHRASE"

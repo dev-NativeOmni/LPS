@@ -1,5 +1,5 @@
 @extends('layouts.app', [
-    'header' => 'Platform Myra',
+    'header' => 'Platform LPS',
     'subheader' => 'Pantau seluruh lembaga dan bantu admin lembaga bila ada kendala',
 ])
 
@@ -32,15 +32,15 @@
     <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-start gap-3.5">
-                <div class="w-14 h-14 rounded-2xl flex items-center justify-center bg-slate-900 border border-slate-800 shadow-md p-2 shrink-0 overflow-hidden">
+                <div class="w-14 h-14 rounded-2xl flex items-center justify-center bg-slate-900 border border-slate-800 shadow-md shrink-0 overflow-hidden {{ $platformLogoUrl ? 'p-2' : '' }}">
                     @if($platformLogoUrl)
-                        <img src="{{ $platformLogoUrl }}" alt="Logo Myra Platform" class="max-h-full max-w-full object-contain">
+                        <img src="{{ $platformLogoUrl }}" alt="Logo Platform LPS" class="max-h-full max-w-full object-contain">
                     @else
-                        <span class="font-extrabold text-white text-2xl">M</span>
+                        <x-lps-logo class="w-14 h-14" />
                     @endif
                 </div>
                 <div>
-                    <h2 class="text-sm font-bold text-slate-900">Logo &amp; Branding Umum Myra</h2>
+                    <h2 class="text-sm font-bold text-slate-900">Logo &amp; Branding Umum LPS</h2>
                     <p class="text-xs text-slate-500 mt-0.5 max-w-xl">
                         Logo ini ditampilkan di Gerbang Token (Gateway), halaman Login umum, dan panel platform Super Admin (serta fallback jika lembaga belum mengunggah logo sendiri).
                     </p>
@@ -58,7 +58,7 @@
                 </form>
 
                 @if($platformLogoUrl)
-                    <form action="{{ route('platform.settings.logo.delete') }}" method="POST" onsubmit="return confirm('Hapus logo kustom Myra dan kembali ke default?')">
+                    <form action="{{ route('platform.settings.logo.delete') }}" method="POST" onsubmit="return confirm('Hapus logo kustom LPS dan kembali ke default?')">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="px-3 py-2 bg-white hover:bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs font-semibold shadow-xs transition cursor-pointer">

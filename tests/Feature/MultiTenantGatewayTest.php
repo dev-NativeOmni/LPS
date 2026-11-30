@@ -42,7 +42,8 @@ class MultiTenantGatewayTest extends TestCase
     {
         $response = $this->get(route('gateway.index'));
         $response->assertOk();
-        $response->assertSee('Myra Multi-Tenant');
+        $response->assertSee('LPS');
+        $response->assertSee('Laporan Pembelajaran Siswa');
     }
 
     public function test_gateway_offers_the_demo_institution_shortcut_only_when_it_is_active(): void
@@ -84,7 +85,7 @@ class MultiTenantGatewayTest extends TestCase
     public function test_valid_token_sets_tenant_session_and_redirects_to_login(): void
     {
         $response = $this->post(route('gateway.verify'), [
-            'token' => 'myra-demo', // test case insensitivity
+            'token' => 'lps-demo', // test case insensitivity
         ]);
 
         $response->assertRedirect(route('login'));
@@ -94,7 +95,7 @@ class MultiTenantGatewayTest extends TestCase
 
     public function test_direct_portal_link_sets_tenant_session(): void
     {
-        $response = $this->get(route('gateway.direct', 'MYRA-DEMO'));
+        $response = $this->get(route('gateway.direct', 'LPS-DEMO'));
 
         $response->assertRedirect(route('login'));
         $response->assertSessionHas('active_institution_id');
@@ -103,7 +104,7 @@ class MultiTenantGatewayTest extends TestCase
     public function test_user_can_login_under_active_tenant(): void
     {
         // 1. Set tenant
-        $this->post(route('gateway.verify'), ['token' => 'MYRA-DEMO']);
+        $this->post(route('gateway.verify'), ['token' => 'LPS-DEMO']);
 
         // 2. Login as superadmin
         $response = $this->post(route('login.post'), [
@@ -118,7 +119,7 @@ class MultiTenantGatewayTest extends TestCase
     public function test_tenant_data_isolation_between_institutions(): void
     {
         // Institution A (from seeder)
-        $instA = Institution::where('token', 'MYRA-DEMO')->first();
+        $instA = Institution::where('token', 'LPS-DEMO')->first();
 
         // Institution B (from seeder)
         $instB = Institution::where('token', 'ALHIKMAH-DEMO')->first();

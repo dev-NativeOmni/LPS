@@ -56,7 +56,7 @@ jobs:
           cache: npm
 
       - name: Cache Composer downloads
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.cache/composer/files
           key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
@@ -109,7 +109,7 @@ jobs:
           cache: npm
 
       - name: Cache Composer downloads
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.cache/composer/files
           key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
@@ -128,6 +128,19 @@ jobs:
           DB_SSLMODE: require
           CACHE_STORE: array
         run: php artisan migrate --force --no-interaction
+
+      - name: Ensure Super Admin exists
+        env:
+          DB_CONNECTION: pgsql
+          DB_URL: ${{ secrets.DATABASE_MIGRATION_URL }}
+          DB_SSLMODE: require
+          CACHE_STORE: array
+          SUPER_ADMIN_USERNAME: ${{ secrets.SUPER_ADMIN_USERNAME }}
+          SUPER_ADMIN_PASSWORD: ${{ secrets.SUPER_ADMIN_PASSWORD }}
+        run: |
+          if [ -n "$SUPER_ADMIN_USERNAME" ] && [ -n "$SUPER_ADMIN_PASSWORD" ]; then
+            php artisan tinker --execute 'if (\App\Models\User::withoutGlobalScopes()->where("role", \App\Models\User::ROLE_SUPER_ADMIN)->doesntExist()) { \App\Models\User::create(["name" => "Super Admin", "username" => getenv("SUPER_ADMIN_USERNAME"), "password" => getenv("SUPER_ADMIN_PASSWORD"), "role" => \App\Models\User::ROLE_SUPER_ADMIN]); echo "Super Admin created.\n"; } else { echo "Super Admin already exists.\n"; }'
+          fi
 
       - name: Build and deploy to Vercel
         env:

@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerbang Akses Lembaga - Myra Multi-Tenant</title>
+    <title>Gerbang Akses Lembaga - LPS (Laporan Pembelajaran Siswa)</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -14,14 +15,15 @@
             @php $platformLogo = \App\Models\Setting::platformLogoUrl(); @endphp
             <button type="button" @click="mode = (mode === 'token' ? 'admin' : 'token')"
                     title="Akses Platform"
-                    class="w-14 h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 mx-auto flex items-center justify-center font-extrabold text-white text-2xl shadow-xl shadow-emerald-500/25 mb-4 transition cursor-pointer select-none overflow-hidden p-1.5">
+                    class="w-14 h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 mx-auto flex items-center justify-center font-extrabold text-white text-2xl shadow-xl shadow-emerald-500/25 mb-4 transition cursor-pointer select-none overflow-hidden {{ $platformLogo ? 'p-1.5' : '' }}">
                 @if($platformLogo)
-                    <img src="{{ $platformLogo }}" alt="Myra Logo" class="max-h-full max-w-full object-contain">
+                    <img src="{{ $platformLogo }}" alt="Logo LPS" class="max-h-full max-w-full object-contain">
                 @else
-                    M
+                    <x-lps-logo class="w-14 h-14" />
                 @endif
             </button>
-            <h1 class="text-2xl font-bold text-white tracking-tight">Myra Multi-Tenant</h1>
+            <h1 class="text-2xl font-bold text-white tracking-tight">LPS</h1>
+            <p class="text-xs font-semibold text-emerald-400 tracking-wide mt-0.5">Laporan Pembelajaran Siswa</p>
             <p class="text-xs text-slate-400 mt-1" x-show="mode === 'token'">Sistem Pelaporan & Evaluasi Santri Berbasis Lembaga Mandiri</p>
             <p class="text-xs text-emerald-400 mt-1 font-semibold" x-show="mode === 'admin'" x-cloak>Portal Khusus Super Admin Platform</p>
         </div>
@@ -147,7 +149,7 @@
 
         <!-- Footer Info -->
         <div class="text-center text-xs text-slate-500">
-            Platform Myra Multi-Tenant &copy; {{ date('Y') }}. Hak Cipta Dilindungi.
+            LPS (Laporan Pembelajaran Siswa) &copy; {{ date('Y') }}. Hak Cipta Dilindungi.
         </div>
     </div>
 </body>

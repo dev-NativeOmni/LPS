@@ -237,7 +237,7 @@ class SeedDemoInstitution extends Command
 
         foreach (self::ACCOUNTS as $prefix => $data) {
             $username = $prefix.$suffix;
-            $email = $username.'@myra.id';
+            $email = $username.'@lps.id';
             $user = User::withoutGlobalScopes()->where('username', $username)->first();
 
             $usedElsewhere = $user

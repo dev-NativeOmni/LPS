@@ -14,7 +14,7 @@
                     {{ $institution->city }}
                 </span>
             @endif
-            <h2 class="text-2xl font-bold">Selamat Datang di {{ $institution->name ?? 'Portal Myra' }}</h2>
+            <h2 class="text-2xl font-bold">Selamat Datang di {{ $institution->name ?? 'Portal LPS' }}</h2>
             <p class="text-emerald-100/80 text-sm mt-1 max-w-2xl">
                 Sistem Laporan Bulanan Santri modular & white-label dengan output PDF A4 presisi satu halaman standar siap cetak.
             </p>

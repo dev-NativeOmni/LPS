@@ -9,7 +9,7 @@
  * always take precedence over the defaults below.
  */
 $serverlessDefaults = [
-    'APP_NAME' => 'Myra',
+    'APP_NAME' => 'LPS',
     'APP_ENV' => 'production',
     'APP_DEBUG' => 'false',
     'APP_LOCALE' => 'id',

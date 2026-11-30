@@ -26,14 +26,14 @@ return new class extends Migration
         $firstInstitution = DB::table('institutions')->first();
         if ($firstInstitution) {
             DB::table('institutions')->where('id', $firstInstitution->id)->update([
-                'token' => $firstInstitution->token ?: 'MYRA-DEMO',
+                'token' => $firstInstitution->token ?: 'LPS-DEMO',
                 'is_active' => true,
             ]);
             $defaultInstitutionId = $firstInstitution->id;
         } else {
             $defaultInstitutionId = DB::table('institutions')->insertGetId([
                 'name' => 'PONDOK PESANTREN CONTOH',
-                'token' => 'MYRA-DEMO',
+                'token' => 'LPS-DEMO',
                 'is_active' => true,
                 'city' => 'KOTA CONTOH',
                 'director_name' => 'Ust. Fulan, S.Pd.',

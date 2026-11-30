@@ -32,7 +32,7 @@ class PlatformLogoTest extends TestCase
         Storage::fake('public');
 
         // 1. Super Admin uploads platform logo
-        $logoFile = UploadedFile::fake()->image('myra-logo.png');
+        $logoFile = UploadedFile::fake()->image('lps-logo.png');
 
         $response = $this->actingAs($this->superAdmin)->post(route('platform.settings.logo'), [
             'logo' => $logoFile,
@@ -66,7 +66,7 @@ class PlatformLogoTest extends TestCase
     public function test_institution_admin_cannot_upload_platform_logo(): void
     {
         Storage::fake('public');
-        $logoFile = UploadedFile::fake()->image('myra-logo.png');
+        $logoFile = UploadedFile::fake()->image('lps-logo.png');
 
         $response = $this->actingAs($this->institutionAdmin)->post(route('platform.settings.logo'), [
             'logo' => $logoFile,

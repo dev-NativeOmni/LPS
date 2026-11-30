@@ -44,13 +44,18 @@ class PlatformInstitutionController extends Controller
     }
 
     /**
-     * Update the generic Myra platform logo.
+     * Update the generic LPS platform logo.
      */
     public function updateLogo(Request $request): RedirectResponse
     {
         $request->validate([
             'logo' => 'required|image|mimes:png,jpg,jpeg,webp,svg|max:2048',
         ]);
+
+        if (config('filesystems.uploads') === 's3' && empty(config('filesystems.disks.s3.bucket'))) {
+            return redirect()->route('platform.institutions.index')
+                ->with('error', 'Penyimpanan file S3 belum dikonfigurasi di server.');
+        }
 
         $disk = Storage::disk(config('filesystems.uploads'));
         $oldPath = Setting::getGlobal('platform_logo_path');
@@ -62,7 +67,7 @@ class PlatformInstitutionController extends Controller
         Setting::setGlobal('platform_logo_path', $path);
 
         return redirect()->route('platform.institutions.index')
-            ->with('success', 'Logo umum platform Myra berhasil diperbarui.');
+            ->with('success', 'Logo umum platform LPS berhasil diperbarui.');
     }
 
     /**
@@ -70,6 +75,13 @@ class PlatformInstitutionController extends Controller
      */
     public function deleteLogo(): RedirectResponse
     {
+        if (config('filesystems.uploads') === 's3' && empty(config('filesystems.disks.s3.bucket'))) {
+            Setting::setGlobal('platform_logo_path', null);
+
+            return redirect()->route('platform.institutions.index')
+                ->with('success', 'Logo umum platform LPS berhasil dihapus (kembali ke default).');
+        }
+
         $disk = Storage::disk(config('filesystems.uploads'));
         $oldPath = Setting::getGlobal('platform_logo_path');
         if ($oldPath && $disk->exists($oldPath)) {
@@ -79,7 +91,7 @@ class PlatformInstitutionController extends Controller
         Setting::setGlobal('platform_logo_path', null);
 
         return redirect()->route('platform.institutions.index')
-            ->with('success', 'Logo umum platform Myra berhasil dihapus (kembali ke default).');
+            ->with('success', 'Logo umum platform LPS berhasil dihapus (kembali ke default).');
     }
 
     /**

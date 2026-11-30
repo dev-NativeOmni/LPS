@@ -104,7 +104,7 @@ class LayoutNavigationTest extends TestCase
     public function test_multiple_roles_see_institution_logo_in_layout(): void
     {
         $this->seed(SampleDataSeeder::class);
-        $institution = Institution::where('token', 'MYRA-DEMO')->first();
+        $institution = Institution::where('token', 'LPS-DEMO')->first();
         $institution->update(['logo_path' => 'institutions/test-logo.jpg']);
 
         $roles = [

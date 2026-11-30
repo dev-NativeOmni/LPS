@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $title ?? 'Myra - Sistem Laporan Bulanan Santri' }}</title>
+    <title>{{ $title ?? 'LPS - Laporan Pembelajaran Siswa' }}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script>
         try {
-            if (localStorage.getItem('myra.sidebar.pinned') === '0') {
+            if (localStorage.getItem('lps.sidebar.pinned') === '0') {
                 document.documentElement.classList.add('sidebar-unpinned');
             }
         } catch (e) {}
@@ -27,7 +28,7 @@
                     this.$watch('pinned', (value) => {
                         document.documentElement.classList.toggle('sidebar-unpinned', !value);
                         try {
-                            localStorage.setItem('myra.sidebar.pinned', value ? '1' : '0');
+                            localStorage.setItem('lps.sidebar.pinned', value ? '1' : '0');
                         } catch (e) {}
                         this.peeking = false;
                     });
@@ -161,16 +162,18 @@
                             </div>
                         @elseif($platformLogo)
                             <div class="w-9 h-9 rounded-xl flex items-center justify-center bg-white shadow-lg p-1 shrink-0 overflow-hidden">
-                                <img src="{{ $platformLogo }}" alt="Myra" class="max-h-full max-w-full object-contain">
+                                <img src="{{ $platformLogo }}" alt="LPS" class="max-h-full max-w-full object-contain">
+                            </div>
+                        @elseif($tenant)
+                            <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-white shadow-lg text-lg shrink-0"
+                                 style="background-color: {{ $tenant->accent_color ?: '#059669' }}; box-shadow: 0 10px 15px -3px {{ ($tenant->accent_color ?: '#059669') }}55;">
+                                {{ mb_substr($tenant->name, 0, 1) }}
                             </div>
                         @else
-                            <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-white shadow-lg text-lg shrink-0"
-                                 style="background-color: {{ $tenant?->accent_color ?: '#059669' }}; box-shadow: 0 10px 15px -3px {{ ($tenant?->accent_color ?: '#059669') }}55;">
-                                {{ mb_substr($tenant?->name ?? 'M', 0, 1) }}
-                            </div>
+                            <x-lps-logo class="w-9 h-9 rounded-xl shadow-lg shrink-0" />
                         @endif
                         <div class="min-w-0">
-                            <span class="text-base font-bold tracking-tight text-white block truncate">{{ $tenant?->name ?? 'Myra' }}</span>
+                            <span class="text-base font-bold tracking-tight text-white block truncate">{{ $tenant?->name ?? 'LPS' }}</span>
                             <span class="text-[10px] text-emerald-400 font-mono uppercase tracking-wider block truncate">Token: {{ $tenant?->token ?? ($isSuperAdmin ? 'SUPER ADMIN' : 'MULTI-TENANT') }}</span>
                         </div>
                     </a>
@@ -338,7 +341,7 @@
                             </div>
                         @elseif($platformLogo)
                             <div class="navbar-brand lg:hidden w-9 h-9 rounded-xl flex items-center justify-center bg-white border border-slate-200 shadow-xs p-1 shrink-0 overflow-hidden">
-                                <img src="{{ $platformLogo }}" alt="Myra" class="max-h-full max-w-full object-contain">
+                                <img src="{{ $platformLogo }}" alt="LPS" class="max-h-full max-w-full object-contain">
                             </div>
                         @endif
                         <div class="min-w-0">
