@@ -15,19 +15,19 @@ jobs:
     environment: production
 
     steps:
-      - name: Install PostgreSQL 17 client
+      - name: Install PostgreSQL 18 client
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq postgresql-common
           sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
-          sudo apt-get install -y -qq postgresql-client-17
+          sudo apt-get install -y -qq postgresql-client-18
 
       - name: Dump database
         env:
           DATABASE_URL: ${{ secrets.DATABASE_MIGRATION_URL }}
         run: |
           mkdir -p backup
-          /usr/lib/postgresql/17/bin/pg_dump "$DATABASE_URL" \
+          /usr/lib/postgresql/18/bin/pg_dump "$DATABASE_URL" \
             --format=custom --schema=public --no-owner --no-privileges --file=backup/database.dump
           ls -lh backup/database.dump
 
@@ -61,7 +61,7 @@ jobs:
         run: |
           mkdir verify
           gpg --batch --quiet --passphrase-fd 0 --decrypt "$BACKUP_FILE" <<< "$BACKUP_PASSPHRASE" | tar -xz -C verify
-          tables=$(/usr/lib/postgresql/17/bin/pg_restore --list verify/database.dump | grep -c 'TABLE DATA')
+          tables=$(/usr/lib/postgresql/18/bin/pg_restore --list verify/database.dump | grep -c 'TABLE DATA')
           echo "Tables in dump: $tables"
           test "$tables" -gt 10
           rm -rf verify
