@@ -14,7 +14,7 @@ env:
   PHP_VERSION: '8.5'
   NODE_VERSION: '24'
   # Pinned so a new CLI release cannot break a deploy overnight; bump deliberately.
-  VERCEL_CLI_VERSION: '63.1.0'
+  VERCEL_CLI_VERSION: '68.0.0'
 
 jobs:
   test:
