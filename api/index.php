@@ -8,6 +8,8 @@
  * DB_URL, AWS_*) come from the Vercel project's environment variables, which
  * always take precedence over the defaults below.
  */
+ini_set('display_errors', '0');
+
 $serverlessDefaults = [
     'APP_NAME' => 'LPS',
     'APP_ENV' => 'production',
