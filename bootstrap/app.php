@@ -28,8 +28,15 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->report(function (Throwable $e): void {
-            error_log(sprintf('[EXCEPTION] %s: %s in %s:%d', $e::class, $e->getMessage(), $e->getFile(), $e->getLine()));
+        $exceptions->report(function (Throwable $e): ?bool {
+            if (getenv('LOG_CHANNEL') === 'stderr') {
+                $trace = collect(explode("\n", $e->getTraceAsString()))->take(4)->implode(' | ');
+                error_log(sprintf('[LPS-ERR] %s: %s (%s:%d) %s', $e::class, $e->getMessage(), $e->getFile(), $e->getLine(), $trace));
+
+                return false;
+            }
+
+            return null;
         });
 
         $exceptions->shouldRenderJsonWhen(
