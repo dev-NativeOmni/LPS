@@ -86,7 +86,8 @@ jobs:
     needs: test
     # Deploy only from main, and only once Vercel and Supabase are set up (repo variable DEPLOY_ENABLED=true).
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
-    runs-on: ubuntu-latest
+    # vercel-php@0.9.0's bundled PHP binary links against libxml2.so.2 (removed in Ubuntu 26.04).
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: production
     env:

@@ -10,7 +10,6 @@
         "api/index.php": {
             "runtime": "vercel-php@0.9.0",
             "maxDuration": 60,
-            "memory": 1024,
             "excludeFiles": "{.git/**,.github/**,.claude/**,.grok/**,node_modules/**,dist/**,tests/**,storage/**,database/*.sqlite,*.md,.env,.env.*,vercel.json,.vercelignore}"
         }
     },
