@@ -18,9 +18,8 @@ use Illuminate\View\View;
 
 /**
  * Platform overview for the single Super Admin: monitors every institution,
- * registers new ones (with their first Admin) and can deactivate them. Everything
- * about an institution itself (profile, branding, token, data) is managed by its
- * own Admin; support inside an institution goes through ImpersonationController.
+ * registers new ones (with their first Admin), edits their details, and can
+ * deactivate them. Support inside an institution goes through ImpersonationController.
  */
 class PlatformInstitutionController extends Controller
 {
@@ -141,6 +140,33 @@ class PlatformInstitutionController extends Controller
 
         return redirect()->route('platform.institutions.index')
             ->with('success', "Lembaga '{$institution->name}' (token {$institution->token}) dibuat dengan admin @{$validated['admin_username']}.");
+    }
+
+    /**
+     * Update details of a registered institution.
+     */
+    public function update(Request $request, Institution $institution): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'token' => ['required', 'string', 'max:50', 'alpha_dash', Rule::unique('institutions', 'token')->ignore($institution->id)],
+            'sub_title' => 'nullable|string|max:255',
+            'city' => 'required|string|max:100',
+            'address' => 'nullable|string',
+            'phone' => 'nullable|string|max:50',
+            'director_name' => 'required|string|max:255',
+            'director_title' => 'required|string|max:100',
+            'accent_color' => 'required|string|max:20',
+            'term_student' => 'required|in:Santri,Siswa',
+            'term_teacher' => 'required|in:Guru,Musyrif',
+            'term_class' => 'required|in:Kelas,Halaqah',
+        ]);
+
+        $validated['token'] = strtoupper(trim($validated['token']));
+        $institution->update($validated);
+
+        return redirect()->route('platform.institutions.index')
+            ->with('success', "Detail lembaga '{$institution->name}' berhasil diperbarui.");
     }
 
     public function toggle(Institution $institution): RedirectResponse

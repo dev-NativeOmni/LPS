@@ -197,16 +197,59 @@ class MultiTenantGatewayTest extends TestCase
         $response->assertRedirect(route('gateway.index'));
     }
 
-    public function test_super_admin_cannot_edit_an_institutions_own_settings(): void
+    public function test_super_admin_can_update_registered_institution_details(): void
     {
         $superAdmin = User::withoutGlobalScopes()->where('role', User::ROLE_SUPER_ADMIN)->firstOrFail();
         $institution = Institution::firstOrFail();
 
-        $platformEdit = $this->actingAs($superAdmin)->put('/platform/institutions/'.$institution->id, ['name' => 'Diubah Platform']);
-        $profileEdit = $this->actingAs($superAdmin)->put(route('institution.update'), ['name' => 'Diubah Platform']);
+        $response = $this->actingAs($superAdmin)->put(route('platform.institutions.update', $institution), [
+            'name' => 'Pesantren Baru Terupdate',
+            'token' => 'baru-token',
+            'sub_title' => 'Pendidikan Tahfidz & Sains',
+            'city' => 'Yogyakarta',
+            'address' => 'Jl. Merdeka No. 10',
+            'phone' => '081299998888',
+            'director_name' => 'Ust. Ahmad',
+            'director_title' => 'Mudir',
+            'accent_color' => '#0F766E',
+            'term_student' => 'Siswa',
+            'term_teacher' => 'Musyrif',
+            'term_class' => 'Halaqah',
+        ]);
 
-        $platformEdit->assertNotFound();
+        $response->assertRedirect(route('platform.institutions.index'));
+        $response->assertSessionHas('success');
+
+        $fresh = $institution->fresh();
+        $this->assertSame('Pesantren Baru Terupdate', $fresh->name);
+        $this->assertSame('BARU-TOKEN', $fresh->token);
+        $this->assertSame('Yogyakarta', $fresh->city);
+        $this->assertSame('Siswa', $fresh->term_student);
+        $this->assertSame('Musyrif', $fresh->term_teacher);
+        $this->assertSame('Halaqah', $fresh->term_class);
+
+        $profileEdit = $this->actingAs($superAdmin)->put(route('institution.update'), ['name' => 'Bypass']);
         $profileEdit->assertForbidden();
-        $this->assertNotSame('Diubah Platform', $institution->fresh()->name);
+    }
+
+    public function test_non_super_admin_cannot_update_institution_via_platform_route(): void
+    {
+        $admin = User::where('role', User::ROLE_ADMIN)->firstOrFail();
+        $institution = Institution::firstOrFail();
+
+        $response = $this->actingAs($admin)->put(route('platform.institutions.update', $institution), [
+            'name' => 'Unauthorized',
+            'token' => $institution->token,
+            'city' => 'Jakarta',
+            'director_name' => 'Ust. X',
+            'director_title' => 'Mudir',
+            'accent_color' => '#059669',
+            'term_student' => 'Santri',
+            'term_teacher' => 'Guru',
+            'term_class' => 'Kelas',
+        ]);
+
+        $response->assertForbidden();
+        $this->assertNotSame('Unauthorized', $institution->fresh()->name);
     }
 }

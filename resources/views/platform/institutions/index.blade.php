@@ -9,8 +9,32 @@
 @endphp
 
 @section('content')
+@php
+    $isEditError = $errors->any() && old('_method') === 'PUT';
+    $initialEditing = [
+        'action' => old('edit_action', ''),
+        'name' => old('name', ''),
+        'token' => old('token', ''),
+        'sub_title' => old('sub_title', ''),
+        'city' => old('city', ''),
+        'address' => old('address', ''),
+        'phone' => old('phone', ''),
+        'director_name' => old('director_name', ''),
+        'director_title' => old('director_title', ''),
+        'accent_color' => old('accent_color', '#059669'),
+        'term_student' => old('term_student', 'Santri'),
+        'term_teacher' => old('term_teacher', 'Guru'),
+        'term_class' => old('term_class', 'Kelas'),
+    ];
+@endphp
 <div class="space-y-6" x-data="{
-    createModal: {{ $errors->hasAny(['name', 'token', 'city', 'admin_name', 'admin_username', 'admin_password']) ? 'true' : 'false' }}
+    createModal: {{ ! $isEditError && $errors->hasAny(['name', 'token', 'city', 'admin_name', 'admin_username', 'admin_password']) ? 'true' : 'false' }},
+    editModal: {{ $isEditError ? 'true' : 'false' }},
+    editing: @js($initialEditing),
+    openEdit(inst) {
+        this.editing = { ...inst };
+        this.editModal = true;
+    }
 }">
     <!-- Platform Metrics -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -142,14 +166,35 @@
                     </div>
 
                     <footer class="flex flex-col sm:flex-row sm:items-center gap-2 pt-1">
-                        <p class="flex-1 text-[11px] text-slate-400">Profil, logo, token, dan data lembaga diatur oleh admin lembaga.</p>
-                        <form method="POST" action="{{ route('platform.institutions.toggle', $inst) }}" class="sm:w-36"
-                              onsubmit="return confirm('{{ $inst->is_active ? 'Nonaktifkan lembaga ini? Semua penggunanya tidak bisa masuk sampai diaktifkan kembali.' : 'Aktifkan kembali lembaga ini?' }}')">
-                            @csrf
-                            <button type="submit" class="w-full px-3 py-2 rounded-xl text-xs font-semibold border transition {{ $inst->is_active ? 'bg-white border-amber-200 text-amber-700 hover:bg-amber-50' : 'bg-white border-emerald-200 text-emerald-700 hover:bg-emerald-50' }}">
-                                {{ $inst->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
+                        <p class="flex-1 text-[11px] text-slate-400">Logo, stempel, dan tanda tangan diatur oleh admin lembaga.</p>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button"
+                                    @click="openEdit(@js([
+                                        'action' => route('platform.institutions.update', $inst),
+                                        'name' => $inst->name,
+                                        'token' => $inst->token,
+                                        'sub_title' => $inst->sub_title ?? '',
+                                        'city' => $inst->city,
+                                        'address' => $inst->address ?? '',
+                                        'phone' => $inst->phone ?? '',
+                                        'director_name' => $inst->director_name,
+                                        'director_title' => $inst->director_title,
+                                        'accent_color' => $inst->accent_color ?: '#059669',
+                                        'term_student' => $inst->term_student ?: 'Santri',
+                                        'term_teacher' => $inst->term_teacher ?: 'Guru',
+                                        'term_class' => $inst->term_class ?: 'Kelas',
+                                    ]))"
+                                    class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">
+                                Edit Detail
                             </button>
-                        </form>
+                            <form method="POST" action="{{ route('platform.institutions.toggle', $inst) }}"
+                                  onsubmit="return confirm('{{ $inst->is_active ? 'Nonaktifkan lembaga ini? Semua penggunanya tidak bisa masuk sampai diaktifkan kembali.' : 'Aktifkan kembali lembaga ini?' }}')">
+                                @csrf
+                                <button type="submit" class="px-3 py-2 rounded-xl text-xs font-semibold border transition {{ $inst->is_active ? 'bg-white border-amber-200 text-amber-700 hover:bg-amber-50' : 'bg-white border-emerald-200 text-emerald-700 hover:bg-emerald-50' }}">
+                                    {{ $inst->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
+                                </button>
+                            </form>
+                        </div>
                     </footer>
                 </article>
             @empty
@@ -228,6 +273,102 @@
                 <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
                     <button type="button" @click="createModal = false" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition">Batal</button>
                     <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Buat Lembaga & Admin</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Institution Modal -->
+    <div x-show="editModal" x-cloak class="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-900/60" @keydown.escape.window="editModal = false">
+        <div class="bg-white w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 sm:p-7 shadow-2xl" @click.outside="editModal = false">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 class="text-base font-bold text-slate-900">Edit Detail Lembaga</h3>
+                <button type="button" @click="editModal = false" class="p-1 text-slate-400 hover:text-slate-600" aria-label="Tutup">&times;</button>
+            </div>
+
+            <form :action="editing.action" method="POST" class="space-y-4">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="edit_action" :value="editing.action">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="{{ $labelClass }}">Nama Lembaga / Pesantren</label>
+                        <input type="text" name="name" x-model="editing.name" required class="{{ $inputClass }}">
+                    </div>
+                    <div>
+                        <label class="{{ $labelClass }}">Token Akses Lembaga</label>
+                        <input type="text" name="token" x-model="editing.token" required class="{{ $inputClass }} font-mono uppercase">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="{{ $labelClass }}">Sub Judul / Tagline (opsional)</label>
+                    <input type="text" name="sub_title" x-model="editing.sub_title" class="{{ $inputClass }}">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="{{ $labelClass }}">Kota</label>
+                        <input type="text" name="city" x-model="editing.city" required class="{{ $inputClass }}">
+                    </div>
+                    <div>
+                        <label class="{{ $labelClass }}">No. Telepon (opsional)</label>
+                        <input type="text" name="phone" x-model="editing.phone" class="{{ $inputClass }}">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="{{ $labelClass }}">Alamat (opsional)</label>
+                    <textarea name="address" rows="2" x-model="editing.address" class="{{ $inputClass }}"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="{{ $labelClass }}">Nama Pimpinan</label>
+                        <input type="text" name="director_name" x-model="editing.director_name" required class="{{ $inputClass }}">
+                    </div>
+                    <div>
+                        <label class="{{ $labelClass }}">Jabatan Pimpinan</label>
+                        <input type="text" name="director_title" x-model="editing.director_title" required class="{{ $inputClass }}">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="{{ $labelClass }}">Warna Aksen</label>
+                    <div class="flex items-center gap-2">
+                        <input type="color" x-model="editing.accent_color" class="h-9 w-12 rounded-lg border border-slate-300 cursor-pointer p-0.5 bg-white">
+                        <input type="text" name="accent_color" x-model="editing.accent_color" required class="{{ $inputClass }} font-mono">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="{{ $labelClass }}">Sebutan Siswa</label>
+                        <select name="term_student" x-model="editing.term_student" class="{{ $inputClass }}">
+                            <option value="Santri">Santri</option>
+                            <option value="Siswa">Siswa</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="{{ $labelClass }}">Sebutan Pengajar</label>
+                        <select name="term_teacher" x-model="editing.term_teacher" class="{{ $inputClass }}">
+                            <option value="Guru">Guru</option>
+                            <option value="Musyrif">Musyrif</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="{{ $labelClass }}">Sebutan Rombel</label>
+                        <select name="term_class" x-model="editing.term_class" class="{{ $inputClass }}">
+                            <option value="Kelas">Kelas</option>
+                            <option value="Halaqah">Halaqah</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+                    <button type="button" @click="editModal = false" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition">Batal</button>
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Simpan Perubahan</button>
                 </div>
             </form>
         </div>
