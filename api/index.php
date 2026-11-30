@@ -41,6 +41,15 @@ if (getenv('DB_URL') === false) {
     }
 }
 
+// Strip channel_binding from Neon URLs because vercel-php's bundled libpq may reject it.
+$dbUrl = getenv('DB_URL');
+if (is_string($dbUrl) && str_contains($dbUrl, 'channel_binding=')) {
+    $sanitizedDbUrl = preg_replace('/([?&])channel_binding=[^&]*(&|$)/', '$1', $dbUrl);
+    $sanitizedDbUrl = rtrim((string) $sanitizedDbUrl, '?&');
+    putenv("DB_URL={$sanitizedDbUrl}");
+    $_ENV['DB_URL'] = $_SERVER['DB_URL'] = $sanitizedDbUrl;
+}
+
 foreach ($serverlessDefaults as $key => $value) {
     if (getenv($key) === false) {
         putenv("{$key}={$value}");
