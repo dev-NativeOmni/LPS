@@ -167,6 +167,7 @@ class ReportInputTest extends TestCase
     public function test_update_record_saves_cutoff_date_and_custom_fields_and_validates_status(): void
     {
         $report = MonthlyReport::firstOrFail();
+        ModuleField::seedDefaultFields();
 
         ModuleField::create([
             'module' => ModuleField::MODULE_TAHFIDZ,
