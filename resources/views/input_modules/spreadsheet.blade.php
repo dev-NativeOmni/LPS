@@ -97,7 +97,7 @@
                             class="w-44 sm:w-52 px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 bg-white focus:ring-2 focus:ring-emerald-500 outline-hidden shadow-xs">
                         @foreach ($classrooms as $cls)
                             <option value="{{ $cls->id }}" {{ (string)$selectedClassroomId === (string)$cls->id ? 'selected' : '' }}>
-                                Kelas {{ $cls->name }}
+                                {{ $cls->displayName() }}
                             </option>
                         @endforeach
                     </select>

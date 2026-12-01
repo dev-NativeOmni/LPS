@@ -23,12 +23,12 @@
 
         <!-- Kelas -->
         <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Kelas Target <span class="text-rose-500">*</span></label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih {{ \App\Models\Institution::term('class') }} Target <span class="text-rose-500">*</span></label>
             <select name="classroom_id" required
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-hidden transition bg-white">
-                <option value="">-- Pilih Kelas --</option>
+                <option value="">-- Pilih {{ \App\Models\Institution::term('class') }} --</option>
                 @foreach($classrooms as $room)
-                    <option value="{{ $room->id }}">Kelas {{ $room->name }} ({{ $room->students_count }} Santri)</option>
+                    <option value="{{ $room->id }}">{{ $room->displayName() }} ({{ $room->students_count }} {{ \App\Models\Institution::term('student') }})</option>
                 @endforeach
             </select>
         </div>

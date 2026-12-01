@@ -79,6 +79,21 @@ class Classroom extends Model
     }
 
     /**
+     * Format the classroom name with the institution's class term unless already prefixed.
+     */
+    public function displayName(): string
+    {
+        $name = trim((string) $this->name);
+        $term = Institution::term('class');
+
+        if (preg_match('/^(kelas|halaqah|rombel|'.preg_quote($term, '/').')\b/i', $name) === 1) {
+            return $name;
+        }
+
+        return "{$term} {$name}";
+    }
+
+    /**
      * Get the students for the classroom.
      */
     public function students(): HasMany

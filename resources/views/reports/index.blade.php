@@ -11,7 +11,7 @@
         <form method="GET" action="{{ route('reports.index') }}" class="flex flex-wrap items-center gap-3 w-full md:w-auto">
             <div class="relative flex-1 sm:w-60">
                 <input type="text" name="search" value="{{ request('search') }}"
-                    placeholder="Cari santri atau NIS..."
+                    placeholder="Cari {{ strtolower(\App\Models\Institution::term('student')) }} atau NIS..."
                     class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-hidden transition">
                 <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -30,10 +30,10 @@
 
             <select name="classroom_id" onchange="this.form.submit()"
                 class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-hidden transition bg-white">
-                <option value="">Semua Kelas</option>
+                <option value="">Semua {{ \App\Models\Institution::term('class') }}</option>
                 @foreach($classrooms as $room)
                     <option value="{{ $room->id }}" {{ request('classroom_id') == $room->id ? 'selected' : '' }}>
-                        Kelas {{ $room->name }}
+                        {{ $room->displayName() }}
                     </option>
                 @endforeach
             </select>
@@ -94,8 +94,8 @@
             <table class="w-full text-left text-sm text-slate-600">
                 <thead class="bg-slate-50/75 text-xs uppercase font-semibold text-slate-500 border-b border-slate-100">
                     <tr>
-                        <th class="px-6 py-3.5">Santri</th>
-                        <th class="px-6 py-3.5">Periode & Kelas</th>
+                        <th class="px-6 py-3.5">{{ \App\Models\Institution::term('student') }}</th>
+                        <th class="px-6 py-3.5">Periode & {{ \App\Models\Institution::term('class') }}</th>
                         <th class="px-6 py-3.5">Kelengkapan 4 Modul</th>
                         <th class="px-6 py-3.5">Tanggal Terbit</th>
                         <th class="px-6 py-3.5">Status</th>
@@ -127,7 +127,7 @@
                             </td>
                             <td class="px-6 py-4">
                                 <div class="font-medium text-emerald-800 text-xs">{{ $rep->period_title }}</div>
-                                <div class="text-xs text-slate-500">Kelas {{ $rep->student->classroom->name ?? '-' }}</div>
+                                <div class="text-xs text-slate-500">{{ $rep->student->classroom?->displayName() ?? '-' }}</div>
                             </td>
                             <td class="px-6 py-4">
                                 <div class="flex items-center gap-1.5">

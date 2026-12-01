@@ -45,7 +45,7 @@
                     @forelse($classrooms as $room)
                         <tr class="hover:bg-slate-50/60 transition">
                             <td class="px-6 py-4 font-semibold text-slate-900">
-                                Kelas {{ $room->name }}
+                                {{ $room->displayName() }}
                             </td>
                             <td class="px-6 py-4">
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">

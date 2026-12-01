@@ -30,12 +30,12 @@
             </div>
 
             <div>
-                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Kelas</label>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">{{ \App\Models\Institution::term('class') }}</label>
                 <select name="classroom_id" onchange="this.form.submit()"
                         class="w-44 sm:w-52 px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 bg-white focus:ring-2 focus:ring-emerald-500 outline-hidden shadow-xs">
                     @foreach ($classrooms as $cls)
                         <option value="{{ $cls->id }}" {{ (string) $selectedClassroomId === (string) $cls->id ? 'selected' : '' }}>
-                            Kelas {{ $cls->name }}
+                            {{ $cls->displayName() }}
                         </option>
                     @endforeach
                 </select>
@@ -167,7 +167,22 @@
                                 </td>
                                 <td class="px-4 py-2.5 text-center">
                                     @if ($rep->status === 'published')
-                                        <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200">Terbit</span>
+                                        <div class="inline-flex items-center gap-1.5">
+                                            <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200">Terbit</span>
+                                            @if (auth()->user()->hasRole([\App\Models\User::ROLE_SUPER_ADMIN, \App\Models\User::ROLE_ADMIN]))
+                                                @php
+                                                    $inst = \App\Models\Institution::current();
+                                                    $stTerm = strtolower(\App\Models\Institution::term('student'));
+                                                    $portalLink = route('gateway.direct', $inst->token);
+                                                    $waText = "Assalamu'alaikum Bapak/Ibu Wali {$stTerm} {$std->name}, rapor periode {$rep->period_title} dari {$inst->name} sudah terbit. Akses via: {$portalLink}";
+                                                @endphp
+                                                <a href="https://wa.me/?text={{ rawurlencode($waText) }}" target="_blank" rel="noopener noreferrer"
+                                                   title="Bagikan tautan rapor via WhatsApp"
+                                                   class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-200 transition">
+                                                    WA
+                                                </a>
+                                            @endif
+                                        </div>
                                     @else
                                         <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">Draft</span>
                                     @endif

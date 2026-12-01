@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Laporan Bulanan Kelas {{ $classroom->name ?? '' }} - {{ $periodTitle }}</title>
+    <title>Laporan Bulanan {{ $classroom?->displayName() ?? '' }} - {{ $periodTitle }}</title>
     <style>
         @page {
             size: A4 portrait;

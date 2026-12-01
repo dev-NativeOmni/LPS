@@ -5,12 +5,18 @@
 
 @section('content')
 <div class="space-y-6 max-w-5xl">
+    @php
+        $institution = \App\Models\Institution::current();
+        $studentTerm = strtolower(\App\Models\Institution::term('student'));
+        $portalUrl = route('gateway.direct', $institution->token);
+        $waMessage = "Assalamu'alaikum Bapak/Ibu Wali {$studentTerm} {$report->student->name}, laporan bulanan periode {$report->period_title} dari {$institution->name} sudah tersedia. Silakan akses melalui portal: {$portalUrl}";
+    @endphp
     <!-- Header Meta & Actions -->
     <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 mb-1">
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
-                    Kelas {{ $report->student->classroom->name ?? '-' }}
+                    {{ $report->student->classroom?->displayName() ?? '-' }}
                 </span>
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $report->status == 'published' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
                     {{ ucfirst($report->status) }}
@@ -23,12 +29,19 @@
             </p>
         </div>
 
-        <div class="flex items-center gap-2.5 w-full sm:w-auto">
+        <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
             <a href="{{ route('reports.edit-record', $report->id) }}" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold shadow-xs transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                 </svg>
                 <span>Edit Capaian Nilai</span>
+            </a>
+
+            <a href="https://wa.me/?text={{ rawurlencode($waMessage) }}" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-xs font-semibold shadow-xs transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                </svg>
+                <span>Bagikan WhatsApp</span>
             </a>
 
             <a href="{{ route('reports.preview', $report->id) }}" target="_blank" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-xs transition">

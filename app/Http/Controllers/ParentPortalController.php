@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Institution;
+use App\Models\ModuleField;
 use App\Models\MonthlyReport;
 use App\Models\ReportRecord;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -34,8 +35,11 @@ class ParentPortalController extends Controller
         }
 
         $latestReport = $reports->first();
+        $moduleFields = collect(ModuleField::MODULES)->keys()
+            ->mapWithKeys(fn ($module) => [$module => ModuleField::getActiveFields($module)])
+            ->filter(fn ($fields) => $fields->isNotEmpty());
 
-        return view('parent.dashboard', compact('user', 'children', 'student', 'reports', 'latestReport', 'trends'));
+        return view('parent.dashboard', compact('user', 'children', 'student', 'reports', 'latestReport', 'trends', 'moduleFields'));
     }
 
     /**

@@ -67,7 +67,7 @@
                                        class="w-4 h-4 text-emerald-600 rounded-sm border-slate-300 focus:ring-emerald-500 cursor-pointer">
                                 <div>
                                     <div class="font-bold text-xs text-slate-800 group-hover:text-emerald-900">
-                                        Kelas {{ $class->name }}
+                                        {{ $class->displayName() }}
                                     </div>
                                     <div class="text-[11px] text-slate-400">
                                         {{ $class->students()->count() }} Santri Terdaftar

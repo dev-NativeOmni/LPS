@@ -153,7 +153,7 @@
                                     <span class="text-slate-400 block text-[11px]">Orang tua dari:</span>
                                     @foreach($u->children as $child)
                                         <span class="text-slate-800 font-medium block">{{ $child->name }}</span>
-                                        <span class="text-slate-400 block font-mono text-[11px]">NIS: {{ $child->nis }} &bull; Kelas {{ $child->classroom->name ?? '-' }}</span>
+                                        <span class="text-slate-400 block font-mono text-[11px]">NIS: {{ $child->nis }} &bull; {{ $child->classroom?->displayName() ?? '-' }}</span>
                                     @endforeach
                                 @elseif($u->role === 'wali_murid')
                                     <span class="text-amber-600 italic">Belum ditautkan ke santri</span>

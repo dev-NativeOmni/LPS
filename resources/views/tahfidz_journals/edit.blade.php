@@ -16,7 +16,7 @@
                 <option value="">-- Pilih Santri --</option>
                 @foreach($students as $st)
                     <option value="{{ $st->id }}" {{ old('student_id', $tahfidzJournal->student_id) == $st->id ? 'selected' : '' }}>
-                        {{ $st->name }} (NIS: {{ $st->nis }} - Kelas {{ $st->classroom->name ?? '-' }})
+                        {{ $st->name }} (NIS: {{ $st->nis }} - {{ $st->classroom?->displayName() ?? '-' }})
                     </option>
                 @endforeach
             </select>

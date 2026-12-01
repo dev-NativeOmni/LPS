@@ -1,5 +1,5 @@
 @extends('layouts.app', [
-    'header' => 'Portal Wali Santri',
+    'header' => 'Portal Wali '.\App\Models\Institution::term('student'),
     'subheader' => 'Pantau perkembangan hafalan, adab, akademik, dan administrasi ananda secara berkala'
 ])
 
@@ -225,7 +225,7 @@
                            @if($child->is($student)) aria-current="page" @endif
                            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold border transition whitespace-nowrap {{ $child->is($student) ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs' : 'bg-white border-slate-200 text-slate-600 hover:border-emerald-400 hover:text-emerald-700' }}">
                             <span>{{ $child->name }}</span>
-                            <span class="{{ $child->is($student) ? 'text-emerald-100' : 'text-slate-400' }} font-normal">Kelas {{ $child->classroom->name ?? '-' }}</span>
+                            <span class="{{ $child->is($student) ? 'text-emerald-100' : 'text-slate-400' }} font-normal">{{ $child->classroom?->displayName() ?? '-' }}</span>
                         </a>
                     @endforeach
                 </div>
@@ -236,10 +236,10 @@
         <div class="p-6 rounded-2xl bg-linear-to-r from-emerald-800 to-teal-900 text-white shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-700/60 text-emerald-200 border border-emerald-500/30 mb-2">
-                    Kelas {{ $student->classroom->name ?? '-' }} &bull; {{ $student->gender == 'L' ? 'Ikhwan' : 'Akhwat' }}
+                    {{ $student->classroom?->displayName() ?? '-' }} &bull; {{ $student->gender == 'L' ? 'Ikhwan' : 'Akhwat' }}
                 </span>
                 <h2 class="text-2xl font-bold">{{ $student->name }}</h2>
-                <p class="text-emerald-100/80 text-xs mt-1 font-mono">Nomor Induk Santri (NIS): {{ $student->nis }}</p>
+                <p class="text-emerald-100/80 text-xs mt-1 font-mono">Nomor Induk {{ \App\Models\Institution::term('student') }} (NIS): {{ $student->nis }}</p>
             </div>
 
             @if($latestReport)
@@ -256,7 +256,15 @@
 
         <!-- Latest Report Highlight -->
         @if($latestReport)
-            @php $rec = $latestReport->record; @endphp
+            @php
+                $rec = $latestReport->record;
+                $parentModuleMeta = [
+                    'tahfidz' => ['label' => 'A. Tahfidz', 'text' => 'text-emerald-700', 'dot' => 'bg-emerald-500'],
+                    'kesantrian' => ['label' => 'B. Kesantrian', 'text' => 'text-blue-700', 'dot' => 'bg-blue-500'],
+                    'akademik' => ['label' => 'C. Akademik', 'text' => 'text-amber-700', 'dot' => 'bg-amber-500'],
+                    'administrasi' => ['label' => 'D. Administrasi', 'text' => 'text-purple-700', 'dot' => 'bg-purple-500'],
+                ];
+            @endphp
             <div>
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-base font-bold text-slate-900">Ringkasan Capaian Terkini ({{ $latestReport->period_title }})</h3>
@@ -264,55 +272,43 @@
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <!-- Tahfidz -->
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-2">
-                        <div class="flex items-center gap-2 text-emerald-700 font-bold text-xs uppercase tracking-wider">
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                            A. Tahfidz
+                    @foreach($moduleFields as $module => $fields)
+                        @php $meta = $parentModuleMeta[$module] ?? $parentModuleMeta['tahfidz']; @endphp
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-2">
+                            <div class="flex items-center gap-2 {{ $meta['text'] }} font-bold text-xs uppercase tracking-wider">
+                                <span class="w-2.5 h-2.5 rounded-full {{ $meta['dot'] }}"></span>
+                                {{ $meta['label'] }}
+                            </div>
+                            <div class="text-xs text-slate-600 space-y-1 pt-1">
+                                @foreach($fields as $fld)
+                                    @php
+                                        $rawVal = $rec?->getFieldValue($fld->key);
+                                        $suffix = filled($fld->suffix)
+                                            ? $fld->suffix
+                                            : match ($fld->key) {
+                                                'body_height_cm' => 'cm',
+                                                'body_weight_kg' => 'kg',
+                                                default => null,
+                                            };
+                                        $displayVal = filled($rawVal)
+                                            ? ($fld->type !== 'textarea' && filled($suffix) ? $rawVal.' '.$suffix : $rawVal)
+                                            : '-';
+                                    @endphp
+                                    @if($fld->type === 'textarea')
+                                        <div class="pt-1">
+                                            <span class="text-slate-400 block">{{ $fld->displayLabel() }}:</span>
+                                            <p class="text-slate-700 italic line-clamp-3">{{ $displayVal }}</p>
+                                        </div>
+                                    @else
+                                        <div>
+                                            <span class="text-slate-400">{{ $fld->displayLabel() }}:</span>
+                                            <span class="font-semibold text-slate-800">{{ $displayVal }}</span>
+                                        </div>
+                                    @endif
+                                @endforeach
+                            </div>
                         </div>
-                        <div class="text-xs text-slate-600 space-y-1 pt-1">
-                            <div><span class="text-slate-400">Setoran:</span> <span class="font-semibold text-slate-800">{{ $rec?->getFieldValue('tahfidz_setoran') ?? '-' }}</span></div>
-                            <div><span class="text-slate-400">Akumulasi:</span> <span class="font-semibold text-slate-800">{{ $rec?->getFieldValue('tahfidz_akumulasi') ?? '-' }}</span></div>
-                            <div><span class="text-slate-400">Rincian Juz:</span> <span class="font-semibold text-slate-800">{{ $rec?->getFieldValue('tahfidz_rincian_juz') ?? '-' }}</span></div>
-                        </div>
-                    </div>
-
-                    <!-- Kesantrian -->
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-2">
-                        <div class="flex items-center gap-2 text-blue-700 font-bold text-xs uppercase tracking-wider">
-                            <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
-                            B. Kesantrian
-                        </div>
-                        <div class="text-xs text-slate-600 space-y-1 pt-1">
-                            <div><span class="text-slate-400">Ibadah & Akhlak:</span> <span class="font-semibold text-slate-800">{{ $rec?->getFieldValue('adab_ibadah') ?? '-' }} / {{ $rec?->getFieldValue('adab_akhlak') ?? '-' }}</span></div>
-                            <div><span class="text-slate-400">Fisik (TB / BB):</span> <span class="font-semibold text-slate-800">{{ $rec?->getFieldValue('body_height_cm') ? $rec->getFieldValue('body_height_cm').'cm' : '-' }} / {{ $rec?->getFieldValue('body_weight_kg') ? $rec->getFieldValue('body_weight_kg').'kg' : '-' }}</span></div>
-                            <div><span class="text-slate-400">Status Baligh:</span> <span class="font-semibold text-slate-800">{{ $rec?->getFieldValue('is_baligh') ?? '-' }}</span></div>
-                        </div>
-                    </div>
-
-                    <!-- Akademik -->
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-2">
-                        <div class="flex items-center gap-2 text-amber-700 font-bold text-xs uppercase tracking-wider">
-                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                            C. Akademik
-                        </div>
-                        <p class="text-xs text-slate-700 italic pt-1 line-clamp-3">
-                            {{ $rec?->getFieldValue('academic_notes') ?: 'Mengikuti KBM di kelas dengan baik.' }}
-                        </p>
-                    </div>
-
-                    <!-- Administrasi -->
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-2">
-                        <div class="flex items-center gap-2 text-purple-700 font-bold text-xs uppercase tracking-wider">
-                            <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
-                            D. Administrasi
-                        </div>
-                        <div class="text-xs text-slate-600 space-y-1 pt-1">
-                            <div><span class="text-slate-400">SPP Terakhir:</span> <span class="font-semibold text-slate-800">{{ $rec?->getFieldValue('last_spp') ?? '-' }}</span></div>
-                            <div><span class="text-slate-400">Laundry:</span> <span class="font-semibold text-slate-800">{{ $rec?->getFieldValue('last_laundry') ?? '-' }}</span></div>
-                            <div><span class="text-slate-400">Daftar Ulang:</span> <span class="font-semibold text-emerald-700">{{ $rec?->getFieldValue('registration_status') ?? '-' }}</span></div>
-                        </div>
-                    </div>
+                    @endforeach
                 </div>
             </div>
         @endif

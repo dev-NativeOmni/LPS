@@ -12,6 +12,7 @@ use App\Http\Controllers\InstitutionController;
 use App\Http\Controllers\ModuleSettingController;
 use App\Http\Controllers\MonthlyReportController;
 use App\Http\Controllers\ParentPortalController;
+use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\PlatformInstitutionController;
 use App\Http\Controllers\ReportInputController;
 use App\Http\Controllers\StudentController;
@@ -23,9 +24,9 @@ use Illuminate\Support\Facades\Route;
 // Institution Token Gateway Routes (Public)
 Route::get('/', [TenantGatewayController::class, 'index'])->name('home');
 Route::get('/gateway', [TenantGatewayController::class, 'index'])->name('gateway.index');
-Route::post('/gateway/verify', [TenantGatewayController::class, 'verify'])->name('gateway.verify');
+Route::post('/gateway/verify', [TenantGatewayController::class, 'verify'])->middleware('throttle:20,1')->name('gateway.verify');
 Route::post('/gateway/reset', [TenantGatewayController::class, 'reset'])->name('gateway.reset');
-Route::get('/portal/{token}', [TenantGatewayController::class, 'direct'])->name('gateway.direct');
+Route::get('/portal/{token}', [TenantGatewayController::class, 'direct'])->middleware('throttle:20,1')->name('gateway.direct');
 
 // Guest / Authentication Routes
 Route::middleware('guest')->group(function () {
@@ -37,6 +38,8 @@ Route::middleware('guest')->group(function () {
 // Authenticated Routes
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/account/password', [PasswordController::class, 'edit'])->name('account.password.edit');
+    Route::put('/account/password', [PasswordController::class, 'update'])->name('account.password.update');
 
     // Ends a Super Admin support session; available while acting as an institution's Admin.
     Route::post('/impersonation/stop', [ImpersonationController::class, 'stop'])->name('impersonation.stop');

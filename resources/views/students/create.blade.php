@@ -29,7 +29,7 @@
                 <option value="">-- Pilih Kelas --</option>
                 @foreach($classrooms as $room)
                     <option value="{{ $room->id }}" {{ old('classroom_id') == $room->id ? 'selected' : '' }}>
-                        Kelas {{ $room->name }}
+                        {{ $room->displayName() }}
                     </option>
                 @endforeach
             </select>

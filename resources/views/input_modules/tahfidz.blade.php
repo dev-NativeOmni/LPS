@@ -24,7 +24,7 @@
                 <option value="">Semua Halaqah / Kelas</option>
                 @foreach($classrooms as $room)
                     <option value="{{ $room->id }}" {{ request('classroom_id') == $room->id ? 'selected' : '' }}>
-                        Kelas {{ $room->name }}
+                        {{ $room->displayName() }}
                     </option>
                 @endforeach
             </select>
@@ -49,7 +49,7 @@
                 <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 mb-4 border-b border-slate-100 gap-3">
                     <div>
                         <span class="font-bold text-slate-900 text-base">{{ $rep->student->name }}</span>
-                        <span class="text-xs text-slate-500 ml-2">NIS: {{ $rep->student->nis }} &bull; Kelas {{ $rep->student->classroom->name ?? '-' }}</span>
+                        <span class="text-xs text-slate-500 ml-2">NIS: {{ $rep->student->nis }} &bull; {{ $rep->student->classroom?->displayName() ?? '-' }}</span>
                     </div>
                     
                     <div class="flex items-center gap-2">

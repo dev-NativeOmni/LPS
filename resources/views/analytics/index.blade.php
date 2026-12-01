@@ -117,7 +117,7 @@
                         <div class="flex items-start justify-between gap-2">
                             <div>
                                 <h4 class="text-base font-black text-slate-900 group-hover:text-emerald-700 transition">
-                                    Kelas {{ $cls->name }}
+                                    {{ $cls->displayName() }}
                                 </h4>
                                 <div class="inline-flex items-center gap-1 px-2 py-0.5 mt-1 rounded-sm text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
                                     <svg class="w-3 h-3 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -210,7 +210,7 @@
                     <option value="">Semua Kelas</option>
                     @foreach ($classrooms as $room)
                         <option value="{{ $room->id }}" {{ $selectedClassroomId == $room->id ? 'selected' : '' }}>
-                            Kelas {{ $room->name }}
+                            {{ $room->displayName() }}
                         </option>
                     @endforeach
                 </select>
@@ -256,7 +256,7 @@
                             <td class="px-6 py-4">
                                 <div class="font-bold text-slate-900 text-sm">{{ $st->name }}</div>
                                 <div class="text-[11px] text-slate-400">
-                                    NIS: {{ $st->nis }} &bull; Kelas {{ $st->classroom->name ?? '-' }}
+                                    NIS: {{ $st->nis }} &bull; {{ $st->classroom?->displayName() ?? '-' }}
                                 </div>
                             </td>
 

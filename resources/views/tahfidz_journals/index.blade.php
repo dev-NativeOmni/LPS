@@ -64,7 +64,7 @@
                 <option value="">Semua Kelas</option>
                 @foreach($classrooms as $room)
                     <option value="{{ $room->id }}" {{ request('classroom_id') == $room->id ? 'selected' : '' }}>
-                        Kelas {{ $room->name }}
+                        {{ $room->displayName() }}
                     </option>
                 @endforeach
             </select>
@@ -176,7 +176,7 @@
                             </td>
                             <td class="px-5 py-4">
                                 <div class="font-bold text-slate-900 text-sm">{{ $j->student->name }}</div>
-                                <div class="text-[11px] text-slate-400">NIS: {{ $j->student->nis }} &bull; Kelas {{ $j->student->classroom->name ?? '-' }}</div>
+                                <div class="text-[11px] text-slate-400">NIS: {{ $j->student->nis }} &bull; {{ $j->student->classroom?->displayName() ?? '-' }}</div>
                             </td>
                             <td class="px-5 py-4">
                                 <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-[11px] font-semibold border {{ $typeBadge }}">

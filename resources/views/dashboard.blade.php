@@ -101,7 +101,7 @@
                     @endphp
                     <div class="p-3 rounded-xl bg-slate-50/70 border border-slate-200/70 space-y-2">
                         <div class="flex items-center justify-between text-xs font-bold">
-                            <span class="text-slate-800">Kelas {{ $ca['classroom']->name }}</span>
+                            <span class="text-slate-800">{{ $ca['classroom']->displayName() }}</span>
                             <span class="text-emerald-700 font-black">{{ $pct }}%</span>
                         </div>
                         <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
@@ -147,7 +147,7 @@
                             <div class="min-w-0">
                                 <p class="text-xs font-bold text-slate-900 truncate">{{ $st->name }}</p>
                                 <p class="text-[10px] text-slate-500 truncate">
-                                    Kelas {{ $st->classroom->name }} &bull; {{ $ews['primary_reason'] }}
+                                    {{ $st->classroom?->displayName() ?? '-' }} &bull; {{ $ews['primary_reason'] }}
                                 </p>
                             </div>
                             @if ($ews['wa_link'])
@@ -226,7 +226,7 @@
                     @forelse($recentReports as $rep)
                         <tr class="hover:bg-slate-50/60 transition">
                             <td class="px-6 py-4 font-semibold text-slate-900">{{ $rep->student->name }}</td>
-                            <td class="px-6 py-4">{{ $rep->student->nis }} &bull; Kelas {{ $rep->student->classroom->name }}</td>
+                            <td class="px-6 py-4">{{ $rep->student->nis }} &bull; {{ $rep->student->classroom?->displayName() ?? '-' }}</td>
                             <td class="px-6 py-4 font-medium text-emerald-700">{{ $rep->period_title }}</td>
                             <td class="px-6 py-4 text-xs">{{ \Carbon\Carbon::parse($rep->report_date)->translatedFormat('d M Y') }}</td>
                             <td class="px-6 py-4">

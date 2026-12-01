@@ -15,7 +15,7 @@
                 <input type="checkbox" name="student_ids[]" value="{{ $st->id }}"
                     {{ in_array($st->id, $selectedStudentIds, true) ? 'checked' : '' }}
                     class="rounded-sm border-slate-300 text-emerald-600 focus:ring-emerald-500">
-                <span>{{ $st->name }} <span class="text-xs text-slate-400">(NIS: {{ $st->nis }} &bull; Kelas {{ $st->classroom->name ?? '-' }})</span></span>
+                <span>{{ $st->name }} <span class="text-xs text-slate-400">(NIS: {{ $st->nis }} &bull; {{ $st->classroom?->displayName() ?? '-' }})</span></span>
             </label>
         @empty
             <span class="text-xs text-slate-400 block p-2">Belum ada data santri aktif.</span>

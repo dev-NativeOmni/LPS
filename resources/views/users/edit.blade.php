@@ -60,7 +60,7 @@
                         <input type="checkbox" name="classroom_ids[]" value="{{ $cls->id }}"
                             {{ in_array($cls->id, $assignedClassroomIds) ? 'checked' : '' }}
                             class="rounded-sm border-slate-300 text-emerald-600 focus:ring-emerald-500">
-                        Kelas {{ $cls->name }}
+                        {{ $cls->displayName() }}
                     </label>
                 @empty
                     <span class="text-xs text-slate-400 col-span-full">Belum ada data kelas.</span>

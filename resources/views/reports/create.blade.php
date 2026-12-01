@@ -8,6 +8,10 @@
     <form action="{{ route('reports.store') }}" method="POST" class="space-y-6">
         @csrf
 
+        @php
+            $studentTerm = \App\Models\Institution::term('student');
+            $classTerm = \App\Models\Institution::term('class');
+        @endphp
         <!-- Mode Pembuatan -->
         <div>
             <label class="block text-xs font-semibold text-slate-700 mb-2">Target Pembuatan Laporan <span class="text-rose-500">*</span></label>
@@ -15,15 +19,15 @@
                 <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:border-emerald-500 hover:bg-emerald-50/30 transition">
                     <input type="radio" name="mode" value="single" checked onchange="toggleMode('single')" class="text-emerald-600 focus:ring-emerald-500">
                     <div>
-                        <div class="text-xs font-bold text-slate-800">Satu Santri</div>
-                        <div class="text-[11px] text-slate-500">Buat untuk 1 santri spesifik</div>
+                        <div class="text-xs font-bold text-slate-800">Satu {{ $studentTerm }}</div>
+                        <div class="text-[11px] text-slate-500">Buat untuk 1 {{ strtolower($studentTerm) }} spesifik</div>
                     </div>
                 </label>
                 <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:border-emerald-500 hover:bg-emerald-50/30 transition">
                     <input type="radio" name="mode" value="classroom" onchange="toggleMode('classroom')" class="text-emerald-600 focus:ring-emerald-500">
                     <div>
-                        <div class="text-xs font-bold text-slate-800">Satu Kelas Sekaligus</div>
-                        <div class="text-[11px] text-slate-500">Generate seluruh santri di kelas</div>
+                        <div class="text-xs font-bold text-slate-800">Satu {{ $classTerm }} Sekaligus</div>
+                        <div class="text-[11px] text-slate-500">Generate seluruh {{ strtolower($studentTerm) }} di {{ strtolower($classTerm) }}</div>
                     </div>
                 </label>
             </div>
@@ -31,13 +35,13 @@
 
         <!-- Single Student Dropdown -->
         <div id="single-student-box">
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Santri <span class="text-rose-500">*</span></label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih {{ $studentTerm }} <span class="text-rose-500">*</span></label>
             <select name="student_id" id="student_id"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-hidden transition bg-white">
-                <option value="">-- Pilih Santri Aktif --</option>
+                <option value="">-- Pilih {{ $studentTerm }} Aktif --</option>
                 @foreach($students as $st)
                     <option value="{{ $st->id }}" {{ old('student_id') == $st->id ? 'selected' : '' }}>
-                        {{ $st->name }} (NIS: {{ $st->nis }} - Kelas {{ $st->classroom->name ?? '-' }})
+                        {{ $st->name }} (NIS: {{ $st->nis }} - {{ $st->classroom?->displayName() ?? '-' }})
                     </option>
                 @endforeach
             </select>
@@ -45,13 +49,13 @@
 
         <!-- Classroom Dropdown -->
         <div id="classroom-box" class="hidden">
-            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Kelas Target <span class="text-rose-500">*</span></label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih {{ $classTerm }} Target <span class="text-rose-500">*</span></label>
             <select name="classroom_id" id="classroom_id"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-hidden transition bg-white">
-                <option value="">-- Pilih Kelas --</option>
+                <option value="">-- Pilih {{ $classTerm }} --</option>
                 @foreach($classrooms as $room)
                     <option value="{{ $room->id }}" {{ old('classroom_id') == $room->id ? 'selected' : '' }}>
-                        Kelas {{ $room->name }} ({{ $room->students->count() }} Santri)
+                        {{ $room->displayName() }} ({{ $room->students->count() }} {{ $studentTerm }})
                     </option>
                 @endforeach
             </select>

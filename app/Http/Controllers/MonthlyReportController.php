@@ -306,13 +306,13 @@ class MonthlyReportController extends Controller
             ->values();
 
         if ($reports->isEmpty()) {
-            return back()->with('error', "Tidak ditemukan data laporan untuk Kelas {$classroom->name} pada periode '{$periodTitle}'.");
+            return back()->with('error', "Tidak ditemukan data laporan untuk {$classroom->displayName()} pada periode '{$periodTitle}'.");
         }
 
         $institution = Institution::current();
 
         $cleanPeriod = str_replace([' ', '/', '\\', ':'], '_', $periodTitle);
-        $cleanClassroom = preg_replace('/[^A-Za-z0-9_\-]/', '_', $classroom->name);
+        $cleanClassroom = preg_replace('/[^A-Za-z0-9_\-]/', '_', $classroom->displayName());
 
         // Option 1: Merged Multi-page PDF
         if ($validated['format'] === 'merged_pdf') {
@@ -323,11 +323,11 @@ class MonthlyReportController extends Controller
                 'institution' => $institution,
             ])->setPaper('a4', 'portrait');
 
-            return $pdf->download("Laporan_Kelas_{$cleanClassroom}_{$cleanPeriod}_Gabungan.pdf");
+            return $pdf->download("Laporan_{$cleanClassroom}_{$cleanPeriod}_Gabungan.pdf");
         }
 
         // Option 2: ZIP Archive containing individual PDFs
-        $zipFileName = "Laporan_Kelas_{$cleanClassroom}_{$cleanPeriod}.zip";
+        $zipFileName = "Laporan_{$cleanClassroom}_{$cleanPeriod}.zip";
         $zipFilePath = storage_path("app/{$zipFileName}");
 
         $zip = new ZipArchive;
