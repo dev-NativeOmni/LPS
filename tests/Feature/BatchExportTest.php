@@ -58,4 +58,20 @@ class BatchExportTest extends TestCase
         $response->assertStatus(200);
         $response->assertHeader('content-type', 'application/zip');
     }
+
+    public function test_batch_export_merged_pdf_handles_report_without_record(): void
+    {
+        $classroom = Classroom::first();
+        $report = MonthlyReport::whereHas('student', fn ($q) => $q->where('classroom_id', $classroom->id))->firstOrFail();
+        $report->record?->delete();
+
+        $response = $this->actingAs($this->admin)->post(route('reports.batch-export.download'), [
+            'period_title' => $report->period_title,
+            'classroom_id' => $classroom->id,
+            'format' => 'merged_pdf',
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertHeader('content-type', 'application/pdf');
+    }
 }

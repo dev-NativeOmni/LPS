@@ -102,14 +102,20 @@
                         <th class="px-6 py-3.5 text-right">Aksi</th>
                     </tr>
                 </thead>
+                @php
+                    $tahfidzFields = \App\Models\ModuleField::getActiveFields(\App\Models\ModuleField::MODULE_TAHFIDZ);
+                    $kesantrianFields = \App\Models\ModuleField::getActiveFields(\App\Models\ModuleField::MODULE_KESANTRIAN);
+                    $academicFields = \App\Models\ModuleField::getActiveFields(\App\Models\ModuleField::MODULE_AKADEMIK);
+                    $adminFields = \App\Models\ModuleField::getActiveFields(\App\Models\ModuleField::MODULE_ADMINISTRASI);
+                @endphp
                 <tbody class="divide-y divide-slate-100">
                     @forelse($reports as $rep)
                         @php
                             $rec = $rep->record;
-                            $hasTahfidz = !empty($rec?->tahfidz_setoran) || !empty($rec?->tahfidz_notes);
-                            $hasKesantrian = !empty($rec?->adab_ibadah) || !empty($rec?->kesantrian_notes);
-                            $hasAkademik = !empty($rec?->academic_notes);
-                            $hasAdmin = !empty($rec?->last_spp) || !empty($rec?->registration_status);
+                            $hasTahfidz = $rec ? $rec->isModuleComplete(\App\Models\ModuleField::MODULE_TAHFIDZ, $tahfidzFields) : false;
+                            $hasKesantrian = $rec ? $rec->isModuleComplete(\App\Models\ModuleField::MODULE_KESANTRIAN, $kesantrianFields) : false;
+                            $hasAkademik = $rec ? $rec->isModuleComplete(\App\Models\ModuleField::MODULE_AKADEMIK, $academicFields) : false;
+                            $hasAdmin = $rec ? $rec->isModuleComplete(\App\Models\ModuleField::MODULE_ADMINISTRASI, $adminFields) : false;
                             $previewUrl = route('reports.preview', $rep->id);
                         @endphp
                         <tr class="hover:bg-slate-50/60 transition">
@@ -156,8 +162,10 @@
                                     </a>
 
                                     <!-- Live Preview Modal Trigger (DESIGN 6.3) -->
-                                    <button type="button" 
-                                        onclick="openPdfModal('{{ $previewUrl }}', '{{ $rep->student->name }}')" 
+                                    <button type="button"
+                                        data-preview-url="{{ $previewUrl }}"
+                                        data-student-name="{{ $rep->student->name }}"
+                                        onclick="openPdfModal(this.dataset.previewUrl, this.dataset.studentName)"
                                         class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition" title="Live Preview PDF">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>

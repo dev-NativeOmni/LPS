@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Classroom;
+use App\Models\ModuleField;
 use App\Models\MonthlyReport;
 use App\Models\Student;
 use App\Models\User;
@@ -161,5 +162,44 @@ class ReportInputTest extends TestCase
         ]);
         $adminUpdate->assertRedirect();
         $this->assertDatabaseHas('report_records', ['monthly_report_id' => $report->id, 'last_spp' => 'Oktober 2026']);
+    }
+
+    public function test_update_record_saves_cutoff_date_and_custom_fields_and_validates_status(): void
+    {
+        $report = MonthlyReport::firstOrFail();
+
+        ModuleField::create([
+            'module' => ModuleField::MODULE_TAHFIDZ,
+            'key' => 'custom_murojaah_harian',
+            'label' => '5. Murojaah Harian',
+            'type' => 'text',
+            'order_index' => 5,
+            'is_active' => true,
+            'is_system' => false,
+        ]);
+
+        $this->actingAs($this->admin)->get(route('reports.edit-record', $report->id))
+            ->assertStatus(200)
+            ->assertSee('cutoff_date')
+            ->assertSee('5. Murojaah Harian');
+
+        $invalidResponse = $this->actingAs($this->admin)->put(route('reports.update-record', $report->id), [
+            'status' => 'invalid_status',
+        ]);
+        $invalidResponse->assertSessionHasErrors('status');
+
+        $response = $this->actingAs($this->admin)->put(route('reports.update-record', $report->id), [
+            'period_title' => $report->period_title,
+            'report_date' => '2026-10-31',
+            'cutoff_date' => '2026-10-29',
+            'status' => 'published',
+            'custom_murojaah_harian' => '2 Halaman',
+        ]);
+
+        $response->assertRedirect(route('reports.show', $report->id));
+        $report->refresh();
+        $this->assertSame('2026-10-29', $report->cutoff_date->format('Y-m-d'));
+        $this->assertSame('published', $report->status);
+        $this->assertSame('2 Halaman', $report->record->getFieldValue('custom_murojaah_harian'));
     }
 }

@@ -207,8 +207,8 @@ class MonthlyReportController extends Controller
 
             foreach ($reports as $report) {
                 $record = $report->record ?? new ReportRecord;
-                foreach ($moduleFields->keys() as $module) {
-                    if ($record->isModuleComplete($module)) {
+                foreach ($moduleFields as $module => $fields) {
+                    if ($record->isModuleComplete($module, $fields)) {
                         $moduleCompleteCounts[$module]++;
                     }
                 }
@@ -301,7 +301,9 @@ class MonthlyReportController extends Controller
             ->whereHas('student', function ($q) use ($classroom) {
                 $q->where('classroom_id', $classroom->id);
             })
-            ->get();
+            ->get()
+            ->sortBy(fn ($r) => $r->student->name)
+            ->values();
 
         if ($reports->isEmpty()) {
             return back()->with('error', "Tidak ditemukan data laporan untuk Kelas {$classroom->name} pada periode '{$periodTitle}'.");
@@ -310,6 +312,7 @@ class MonthlyReportController extends Controller
         $institution = Institution::current();
 
         $cleanPeriod = str_replace([' ', '/', '\\', ':'], '_', $periodTitle);
+        $cleanClassroom = preg_replace('/[^A-Za-z0-9_\-]/', '_', $classroom->name);
 
         // Option 1: Merged Multi-page PDF
         if ($validated['format'] === 'merged_pdf') {
@@ -320,11 +323,11 @@ class MonthlyReportController extends Controller
                 'institution' => $institution,
             ])->setPaper('a4', 'portrait');
 
-            return $pdf->download("Laporan_Kelas_{$classroom->name}_{$cleanPeriod}_Gabungan.pdf");
+            return $pdf->download("Laporan_Kelas_{$cleanClassroom}_{$cleanPeriod}_Gabungan.pdf");
         }
 
         // Option 2: ZIP Archive containing individual PDFs
-        $zipFileName = "Laporan_Kelas_{$classroom->name}_{$cleanPeriod}.zip";
+        $zipFileName = "Laporan_Kelas_{$cleanClassroom}_{$cleanPeriod}.zip";
         $zipFilePath = storage_path("app/{$zipFileName}");
 
         $zip = new ZipArchive;

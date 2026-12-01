@@ -41,12 +41,14 @@
                 </select>
             </div>
 
-            <a href="{{ route('reports.batch-export') }}" class="ml-auto inline-flex items-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold shadow-xs transition">
-                <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                </svg>
-                <span>Ekspor Massal PDF</span>
-            </a>
+            @if (auth()->user()->hasRole([\App\Models\User::ROLE_SUPER_ADMIN, \App\Models\User::ROLE_ADMIN]))
+                <a href="{{ route('reports.batch-export') }}" class="ml-auto inline-flex items-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold shadow-xs transition">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    <span>Ekspor Massal PDF</span>
+                </a>
+            @endif
         </form>
     </div>
 
@@ -129,9 +131,9 @@
                             @php
                                 $rec = $rep->record;
                                 $std = $rep->student;
-                                $moduleStatuses = $moduleFields->keys()->mapWithKeys(function ($module) use ($rec) {
+                                $moduleStatuses = $moduleFields->map(function ($fields, $module) use ($rec) {
                                     $record = $rec ?? new \App\Models\ReportRecord();
-                                    return [$module => $record->isModuleComplete($module)];
+                                    return $record->isModuleComplete($module, $fields);
                                 });
                                 $allComplete = $moduleStatuses->every(fn ($v) => $v);
                             @endphp

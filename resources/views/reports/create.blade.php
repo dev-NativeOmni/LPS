@@ -61,7 +61,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="sm:col-span-2">
                 <label class="block text-xs font-semibold text-slate-700 mb-1.5">Judul Periode <span class="text-rose-500">*</span></label>
-                <input type="text" name="period_title" value="{{ old('period_title', 'JULI-AGUSTUS 2026') }}" required
+                <input type="text" name="period_title" value="{{ old('period_title', strtoupper(\Carbon\Carbon::now()->locale('id')->translatedFormat('F Y'))) }}" required
                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-hidden transition font-medium uppercase"
                     placeholder="Contoh: JULI-AGUSTUS 2026 atau SEMESTER 1">
             </div>

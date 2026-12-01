@@ -131,11 +131,15 @@ class Institution extends Model
 
         // Batch exports render one PDF per student; fetch each image from storage only once.
         if (! array_key_exists($path, $this->imageDataUris)) {
-            $disk = Storage::disk(config('filesystems.uploads'));
+            try {
+                $disk = Storage::disk(config('filesystems.uploads'));
 
-            $this->imageDataUris[$path] = $disk->exists($path)
-                ? 'data:'.$disk->mimeType($path).';base64,'.base64_encode($disk->get($path))
-                : null;
+                $this->imageDataUris[$path] = $disk->exists($path)
+                    ? 'data:'.$disk->mimeType($path).';base64,'.base64_encode($disk->get($path))
+                    : null;
+            } catch (\Throwable) {
+                $this->imageDataUris[$path] = null;
+            }
         }
 
         return $this->imageDataUris[$path];

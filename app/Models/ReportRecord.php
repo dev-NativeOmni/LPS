@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Collection;
 
 #[ObservedBy(ReportRecordObserver::class)]
 class ReportRecord extends Model
@@ -58,9 +59,9 @@ class ReportRecord extends Model
      * Check whether every active field of the given module has a value filled in.
      * A module with no active fields is considered complete (nothing required).
      */
-    public function isModuleComplete(string $module): bool
+    public function isModuleComplete(string $module, ?Collection $fields = null): bool
     {
-        $fields = ModuleField::getActiveFields($module);
+        $fields ??= ModuleField::getActiveFields($module);
 
         foreach ($fields as $field) {
             $value = $this->getFieldValue($field->key);

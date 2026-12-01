@@ -77,18 +77,39 @@
     $logoImage = $institution->imageDataUri('logo_path');
     $stampImage = $institution->imageDataUri('stamp_path');
     $signatureImage = $institution->imageDataUri('signature_path');
+    $tahfidzFields = \App\Models\ModuleField::getActiveFields(\App\Models\ModuleField::MODULE_TAHFIDZ);
+    $kesantrianFields = \App\Models\ModuleField::getActiveFields(\App\Models\ModuleField::MODULE_KESANTRIAN);
+    $academicFields = \App\Models\ModuleField::getActiveFields(\App\Models\ModuleField::MODULE_AKADEMIK);
+    $adminFields = \App\Models\ModuleField::getActiveFields(\App\Models\ModuleField::MODULE_ADMINISTRASI);
+    $formatFieldValue = function ($record, $fld) {
+        $val = $record->getFieldValue($fld->key);
+        if (! filled($val)) {
+            return '-';
+        }
+        if ($fld->type === 'textarea') {
+            return (string) $val;
+        }
+        $suffix = filled($fld->suffix)
+            ? $fld->suffix
+            : match ($fld->key) {
+                'body_height_cm' => 'cm',
+                'body_weight_kg' => 'kg',
+                default => null,
+            };
+
+        return filled($suffix) ? $val.' '.$suffix : (string) $val;
+    };
 @endphp
 @foreach($reports as $report)
     @php
         $student = $report->student;
-        $record = $report->record;
-    @endphp
-
-    @php
-        $tahfidzFields = \App\Models\ModuleField::getActiveFields(\App\Models\ModuleField::MODULE_TAHFIDZ);
-        $kesantrianFields = \App\Models\ModuleField::getActiveFields(\App\Models\ModuleField::MODULE_KESANTRIAN);
-        $academicFields = \App\Models\ModuleField::getActiveFields(\App\Models\ModuleField::MODULE_AKADEMIK);
-        $adminFields = \App\Models\ModuleField::getActiveFields(\App\Models\ModuleField::MODULE_ADMINISTRASI);
+        $record = $report->record ?? new \App\Models\ReportRecord;
+        $sections = [
+            ['title' => 'A. TAHFIDZ', 'fields' => $tahfidzFields, 'empty' => 'Tidak ada data penilaian tahfidz.'],
+            ['title' => 'B. KESANTRIAN', 'fields' => $kesantrianFields, 'empty' => 'Tidak ada data penilaian kesantrian.'],
+            ['title' => 'C. AKADEMIK', 'fields' => $academicFields, 'empty' => 'Tidak ada data penilaian akademik.'],
+            ['title' => 'D. ADMINISTRASI Per Tanggal '.\Carbon\Carbon::parse($report->cutoff_date)->translatedFormat('d F Y'), 'fields' => $adminFields, 'empty' => 'Tidak ada data penilaian administrasi.'],
+        ];
     @endphp
 
     <div class="{{ !$loop->last ? 'page-break' : '' }}">
@@ -118,101 +139,29 @@
             </tr>
         </table>
 
-        <!-- A. TAHFIDZ -->
-        <div class="section-bar">A. TAHFIDZ</div>
+        @foreach($sections as $section)
+        <div class="section-bar">{{ $section['title'] }}</div>
         <table class="table-content">
-            @forelse($tahfidzFields as $index => $fld)
+            @forelse($section['fields'] as $index => $fld)
+            @php $displayVal = $formatFieldValue($record, $fld); @endphp
             <tr>
-                <td class="col-label">{{ $index + 1 }}. {{ $fld->label }}</td>
+                <td class="col-label">{{ $index + 1 }}. {{ $fld->displayLabel() }}</td>
                 <td class="col-colon">:</td>
                 <td class="col-value">
                     @if($fld->type === 'textarea')
-                        {!! nl2br(e($record->getFieldValue($fld->key) ?? '-')) !!}
+                        {!! nl2br(e($displayVal)) !!}
                     @else
-                        {{ $record->getFieldValue($fld->key) ?? '-' }}
+                        {{ $displayVal }}
                     @endif
                 </td>
             </tr>
             @empty
             <tr>
-                <td colspan="3" class="col-value" style="font-style: italic; color: #9ca3af;">Tidak ada data penilaian tahfidz.</td>
+                <td colspan="3" class="col-value" style="font-style: italic; color: #9ca3af;">{{ $section['empty'] }}</td>
             </tr>
             @endforelse
         </table>
-
-        <!-- B. KESANTRIAN -->
-        <div class="section-bar">B. KESANTRIAN</div>
-        <table class="table-content">
-            @forelse($kesantrianFields as $index => $fld)
-            <tr>
-                <td class="col-label">{{ $index + 1 }}. {{ $fld->label }}</td>
-                <td class="col-colon">:</td>
-                <td class="col-value">
-                    @php
-                        $val = $record->getFieldValue($fld->key);
-                        if ($fld->key === 'body_height_cm' && $val) {
-                            $val .= ' Cm';
-                        } elseif ($fld->key === 'body_weight_kg' && $val) {
-                            $val .= ' Kg';
-                        }
-                    @endphp
-                    @if($fld->type === 'textarea')
-                        {!! nl2br(e($val ?? '-')) !!}
-                    @else
-                        {{ $val ?? '-' }}
-                    @endif
-                </td>
-            </tr>
-            @empty
-            <tr>
-                <td colspan="3" class="col-value" style="font-style: italic; color: #9ca3af;">Tidak ada data penilaian kesantrian.</td>
-            </tr>
-            @endforelse
-        </table>
-
-        <!-- C. AKADEMIK -->
-        <div class="section-bar">C. AKADEMIK</div>
-        <table class="table-content">
-            @forelse($academicFields as $index => $fld)
-            <tr>
-                <td class="col-label">{{ $index + 1 }}. {{ $fld->label }}</td>
-                <td class="col-colon">:</td>
-                <td class="col-value">
-                    @if($fld->type === 'textarea')
-                        {!! nl2br(e($record->getFieldValue($fld->key) ?? '-')) !!}
-                    @else
-                        {{ $record->getFieldValue($fld->key) ?? '-' }}
-                    @endif
-                </td>
-            </tr>
-            @empty
-            <tr>
-                <td colspan="3" class="col-value" style="font-style: italic; color: #9ca3af;">Tidak ada data penilaian akademik.</td>
-            </tr>
-            @endforelse
-        </table>
-
-        <!-- D. ADMINISTRASI -->
-        <div class="section-bar">D. ADMINISTRASI Per Tanggal {{ \Carbon\Carbon::parse($report->cutoff_date)->translatedFormat('d F Y') }}</div>
-        <table class="table-content">
-            @forelse($adminFields as $index => $fld)
-            <tr>
-                <td class="col-label">{{ $index + 1 }}. {{ $fld->label }}</td>
-                <td class="col-colon">:</td>
-                <td class="col-value">
-                    @if($fld->type === 'textarea')
-                        {!! nl2br(e($record->getFieldValue($fld->key) ?? '-')) !!}
-                    @else
-                        {{ $record->getFieldValue($fld->key) ?? '-' }}
-                    @endif
-                </td>
-            </tr>
-            @empty
-            <tr>
-                <td colspan="3" class="col-value" style="font-style: italic; color: #9ca3af;">Tidak ada data penilaian administrasi.</td>
-            </tr>
-            @endforelse
-        </table>
+        @endforeach
 
         <!-- Footer Pengesahan -->
         <table class="footer-table">

@@ -94,6 +94,14 @@ class ModuleField extends Model
     }
 
     /**
+     * Return the field label without any leading numeric prefix (e.g. "1. ").
+     */
+    public function displayLabel(): string
+    {
+        return (string) preg_replace('/^\d+\.\s*/', '', $this->label);
+    }
+
+    /**
      * Seed default fields if they do not exist.
      */
     public static function seedDefaultFields(): void

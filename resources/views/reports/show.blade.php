@@ -47,137 +47,64 @@
         $kesantrianFields = \App\Models\ModuleField::getActiveFields(\App\Models\ModuleField::MODULE_KESANTRIAN);
         $academicFields = \App\Models\ModuleField::getActiveFields(\App\Models\ModuleField::MODULE_AKADEMIK);
         $adminFields = \App\Models\ModuleField::getActiveFields(\App\Models\ModuleField::MODULE_ADMINISTRASI);
+        $moduleCards = [
+            ['title' => 'A. Modul Tahfidz', 'dot' => 'bg-emerald-500', 'fields' => $tahfidzFields, 'empty' => 'Belum ada item penilaian tahfidz.'],
+            ['title' => 'B. Modul Kesantrian', 'dot' => 'bg-blue-500', 'fields' => $kesantrianFields, 'empty' => 'Belum ada item penilaian kesantrian.'],
+            ['title' => 'C. Modul Akademik / Wali Kelas', 'dot' => 'bg-amber-500', 'fields' => $academicFields, 'empty' => 'Belum ada item penilaian akademik.'],
+            ['title' => 'D. Modul Administrasi & Keuangan', 'dot' => 'bg-purple-500', 'fields' => $adminFields, 'empty' => 'Belum ada item penilaian administrasi.'],
+        ];
+        $formatShowValue = function ($fld) use ($rec) {
+            if (! $rec) {
+                return '-';
+            }
+            $val = $rec->getFieldValue($fld->key);
+            if (! filled($val)) {
+                return '-';
+            }
+            $suffix = filled($fld->suffix)
+                ? $fld->suffix
+                : match ($fld->key) {
+                    'body_height_cm' => 'cm',
+                    'body_weight_kg' => 'kg',
+                    default => null,
+                };
+
+            return filled($suffix) ? $val.' '.$suffix : (string) $val;
+        };
     @endphp
 
     <!-- 4 Modules Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Modul A: Tahfidz -->
+        @foreach($moduleCards as $card)
         <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                    A. Modul Tahfidz
+                    <span class="w-2.5 h-2.5 rounded-full {{ $card['dot'] }}"></span>
+                    {{ $card['title'] }}
                 </h3>
             </div>
 
             <div class="space-y-2.5 text-xs text-slate-700">
-                @forelse($tahfidzFields as $index => $fld)
+                @forelse($card['fields'] as $index => $fld)
                     @if($fld->type === 'textarea')
                         <div class="pt-2">
-                            <span class="text-slate-500 block mb-1 font-semibold">{{ $index + 1 }}. {{ $fld->label }}:</span>
+                            <span class="text-slate-500 block mb-1 font-semibold">{{ $index + 1 }}. {{ $fld->displayLabel() }}:</span>
                             <p class="text-slate-700 bg-slate-50 p-3 rounded-xl leading-relaxed italic">
                                 {{ $rec ? ($rec->getFieldValue($fld->key) ?: 'Belum ada catatan.') : '-' }}
                             </p>
                         </div>
                     @else
                         <div class="flex justify-between py-1 border-b border-slate-50">
-                            <span class="text-slate-500">{{ $index + 1 }}. {{ $fld->label }}</span>
-                            <span class="font-semibold">{{ $rec ? ($rec->getFieldValue($fld->key) ?? '-') : '-' }}</span>
+                            <span class="text-slate-500">{{ $index + 1 }}. {{ $fld->displayLabel() }}</span>
+                            <span class="font-semibold">{{ $formatShowValue($fld) }}</span>
                         </div>
                     @endif
                 @empty
-                    <p class="text-slate-400 italic">Belum ada item penilaian tahfidz.</p>
+                    <p class="text-slate-400 italic">{{ $card['empty'] }}</p>
                 @endforelse
             </div>
         </div>
-
-        <!-- Modul B: Kesantrian -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
-                    B. Modul Kesantrian
-                </h3>
-            </div>
-
-            <div class="space-y-2.5 text-xs text-slate-700">
-                @forelse($kesantrianFields as $index => $fld)
-                    @if($fld->type === 'textarea')
-                        <div class="pt-2">
-                            <span class="text-slate-500 block mb-1 font-semibold">{{ $index + 1 }}. {{ $fld->label }}:</span>
-                            <p class="text-slate-700 bg-slate-50 p-3 rounded-xl leading-relaxed italic">
-                                {{ $rec ? ($rec->getFieldValue($fld->key) ?: 'Belum ada catatan.') : '-' }}
-                            </p>
-                        </div>
-                    @else
-                        @php
-                            $val = $rec ? $rec->getFieldValue($fld->key) : null;
-                            if ($fld->key === 'body_height_cm' && $val) {
-                                $val .= ' cm';
-                            } elseif ($fld->key === 'body_weight_kg' && $val) {
-                                $val .= ' kg';
-                            }
-                        @endphp
-                        <div class="flex justify-between py-1 border-b border-slate-50">
-                            <span class="text-slate-500">{{ $index + 1 }}. {{ $fld->label }}</span>
-                            <span class="font-semibold">{{ $val ?? '-' }}</span>
-                        </div>
-                    @endif
-                @empty
-                    <p class="text-slate-400 italic">Belum ada item penilaian kesantrian.</p>
-                @endforelse
-            </div>
-        </div>
-
-        <!-- Modul C: Akademik -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                    C. Modul Akademik / Wali Kelas
-                </h3>
-            </div>
-
-            <div class="space-y-2.5 text-xs text-slate-700">
-                @forelse($academicFields as $index => $fld)
-                    @if($fld->type === 'textarea')
-                        <div>
-                            <span class="text-slate-500 block mb-1 font-semibold">{{ $index + 1 }}. {{ $fld->label }}:</span>
-                            <p class="text-slate-700 bg-slate-50 p-3 rounded-xl leading-relaxed italic">
-                                {{ $rec ? ($rec->getFieldValue($fld->key) ?: 'Belum ada catatan.') : '-' }}
-                            </p>
-                        </div>
-                    @else
-                        <div class="flex justify-between py-1 border-b border-slate-50">
-                            <span class="text-slate-500">{{ $index + 1 }}. {{ $fld->label }}</span>
-                            <span class="font-semibold">{{ $rec ? ($rec->getFieldValue($fld->key) ?? '-') : '-' }}</span>
-                        </div>
-                    @endif
-                @empty
-                    <p class="text-slate-400 italic">Belum ada item penilaian akademik.</p>
-                @endforelse
-            </div>
-        </div>
-
-        <!-- Modul D: Administrasi -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
-                    D. Modul Administrasi & Keuangan
-                </h3>
-            </div>
-
-            <div class="space-y-2.5 text-xs text-slate-700">
-                @forelse($adminFields as $index => $fld)
-                    @if($fld->type === 'textarea')
-                        <div>
-                            <span class="text-slate-500 block mb-1 font-semibold">{{ $index + 1 }}. {{ $fld->label }}:</span>
-                            <p class="text-slate-700 bg-slate-50 p-3 rounded-xl leading-relaxed italic">
-                                {{ $rec ? ($rec->getFieldValue($fld->key) ?: 'Belum ada catatan.') : '-' }}
-                            </p>
-                        </div>
-                    @else
-                        <div class="flex justify-between py-1 border-b border-slate-50">
-                            <span class="text-slate-500">{{ $index + 1 }}. {{ $fld->label }}</span>
-                            <span class="font-semibold">{{ $rec ? ($rec->getFieldValue($fld->key) ?? '-') : '-' }}</span>
-                        </div>
-                    @endif
-                @empty
-                    <p class="text-slate-400 italic">Belum ada item penilaian administrasi.</p>
-                @endforelse
-            </div>
-        </div>
+        @endforeach
     </div>
 </div>
 @endsection

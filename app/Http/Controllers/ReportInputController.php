@@ -21,8 +21,19 @@ class ReportInputController extends Controller
     {
         $report = MonthlyReport::with(['student.classroom', 'record'])->findOrFail($reportId);
         $record = $report->record ?? ReportRecord::firstOrCreate(['monthly_report_id' => $report->id]);
+        $tahfidzFields = ModuleField::getActiveFields(ModuleField::MODULE_TAHFIDZ);
+        $kesantrianFields = ModuleField::getActiveFields(ModuleField::MODULE_KESANTRIAN);
+        $academicFields = ModuleField::getActiveFields(ModuleField::MODULE_AKADEMIK);
+        $adminFields = ModuleField::getActiveFields(ModuleField::MODULE_ADMINISTRASI);
 
-        return view('reports.input_all', compact('report', 'record'));
+        return view('reports.input_all', compact(
+            'report',
+            'record',
+            'tahfidzFields',
+            'kesantrianFields',
+            'academicFields',
+            'adminFields'
+        ));
     }
 
     /**
@@ -35,7 +46,32 @@ class ReportInputController extends Controller
 
         $record = ReportRecord::firstOrCreate(['monthly_report_id' => $report->id]);
 
+        $systemColumns = [
+            'tahfidz_setoran',
+            'tahfidz_akumulasi',
+            'tahfidz_rincian_juz',
+            'tahfidz_notes',
+            'adab_ibadah',
+            'adab_akhlak',
+            'adab_kerapian',
+            'adab_kedisiplinan',
+            'body_height_cm',
+            'body_weight_kg',
+            'is_baligh',
+            'kesantrian_notes',
+            'academic_notes',
+            'last_spp',
+            'last_laundry',
+            'registration_status',
+        ];
+
         $validated = $request->validate([
+            // Meta
+            'period_title' => 'sometimes|required|string|max:100',
+            'report_date' => 'sometimes|required|date',
+            'cutoff_date' => 'sometimes|required|date',
+            'status' => 'sometimes|required|in:draft,published',
+
             // Tahfidz
             'tahfidz_setoran' => 'nullable|string|max:100',
             'tahfidz_akumulasi' => 'nullable|string|max:100',
@@ -61,10 +97,33 @@ class ReportInputController extends Controller
             'registration_status' => 'nullable|string|max:50',
         ]);
 
-        $record->update($validated);
+        $recordData = array_intersect_key($validated, array_flip($systemColumns));
+        $customFields = $record->custom_fields ?? [];
+        $hasCustomFieldChanges = false;
 
-        if ($request->has('period_title') || $request->has('report_date') || $request->has('cutoff_date') || $request->has('status')) {
-            $report->update($request->only(['period_title', 'report_date', 'cutoff_date', 'status']));
+        foreach (array_keys(ModuleField::MODULES) as $module) {
+            foreach (ModuleField::getActiveFields($module) as $field) {
+                if (in_array($field->key, $systemColumns, true)) {
+                    continue;
+                }
+
+                if ($request->exists($field->key)) {
+                    $val = $request->input($field->key);
+                    $customFields[$field->key] = ($val !== '' && $val !== null) ? $val : null;
+                    $hasCustomFieldChanges = true;
+                }
+            }
+        }
+
+        if ($hasCustomFieldChanges) {
+            $recordData['custom_fields'] = $customFields;
+        }
+
+        $record->update($recordData);
+
+        $reportMeta = array_intersect_key($validated, array_flip(['period_title', 'report_date', 'cutoff_date', 'status']));
+        if ($reportMeta !== []) {
+            $report->update($reportMeta);
         }
 
         return redirect()->route('reports.show', $report->id)

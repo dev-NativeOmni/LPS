@@ -147,6 +147,19 @@ class ReportCompletenessTest extends TestCase
         ])->assertForbidden();
     }
 
+    public function test_non_admin_does_not_see_batch_export_link_on_completeness_page(): void
+    {
+        $guru = User::where('role', User::ROLE_GURU)->first();
+        $guru->classrooms()->sync([$this->classroom->id]);
+
+        $response = $this->actingAs($guru)->get(route('reports.completeness', [
+            'classroom_id' => $this->classroom->id,
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertDontSee(route('reports.batch-export'));
+    }
+
     private function makeReport(Student $student, string $period, bool $fullyComplete): MonthlyReport
     {
         $report = MonthlyReport::create([
