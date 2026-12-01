@@ -175,20 +175,18 @@ class AuthAndRbacTest extends TestCase
         $this->assertDatabaseHas('users', ['username' => 'gurubaru']);
     }
 
-    public function test_logout_returns_to_institution_login_form(): void
+    public function test_logout_returns_to_token_gateway(): void
     {
         $admin = User::where('role', User::ROLE_ADMIN)->firstOrFail();
-        $institution = $admin->institution;
 
         $response = $this->actingAs($admin)->post(route('logout'));
 
-        $response->assertRedirect(route('login'));
+        $response->assertRedirect(route('gateway.index'));
         $this->assertGuest();
+        $this->assertFalse(TenantContext::hasTenant());
 
-        $loginResponse = $this->get(route('login'));
-        $loginResponse->assertOk();
-        $loginResponse->assertSee($institution->name);
-        $loginResponse->assertSee($institution->token);
+        $gatewayResponse = $this->get(route('gateway.index'));
+        $gatewayResponse->assertOk();
     }
 
     public function test_demo_institution_accounts_can_authenticate_under_demo_tenant(): void
