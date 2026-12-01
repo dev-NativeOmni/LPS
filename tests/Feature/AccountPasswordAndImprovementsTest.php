@@ -8,6 +8,7 @@ use App\Models\ModuleField;
 use App\Models\MonthlyReport;
 use App\Models\ReportRecord;
 use App\Models\User;
+use App\Services\TenantContext;
 use Database\Seeders\SampleDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -85,6 +86,7 @@ class AccountPasswordAndImprovementsTest extends TestCase
 
         $institution = Institution::firstOrFail();
         $institution->update(['term_class' => 'Halaqah']);
+        TenantContext::setTenant($institution->fresh());
 
         $halaqah = new Classroom(['name' => '1']);
         $alreadyHalaqah = new Classroom(['name' => 'Halaqah 2']);
