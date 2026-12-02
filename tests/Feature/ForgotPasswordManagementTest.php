@@ -17,7 +17,7 @@ class ForgotPasswordManagementTest extends TestCase
     public function test_super_admin_can_reset_institution_admin_password_and_invalidates_sessions(): void
     {
         $this->seed(SampleDataSeeder::class);
-        $superAdmin = User::factory()->create(['role' => User::ROLE_SUPER_ADMIN, 'institution_id' => null]);
+        $superAdmin = User::where('role', User::ROLE_SUPER_ADMIN)->firstOrFail();
         $institution = Institution::firstOrFail();
         $admin = User::where('institution_id', $institution->id)->where('role', User::ROLE_ADMIN)->firstOrFail();
         $guru = User::where('institution_id', $institution->id)->where('role', User::ROLE_GURU)->firstOrFail();
