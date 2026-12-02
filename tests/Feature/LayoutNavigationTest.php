@@ -133,13 +133,19 @@ class LayoutNavigationTest extends TestCase
         $this->seed(SampleDataSeeder::class);
         $admin = User::where('role', User::ROLE_ADMIN)->firstOrFail();
         $institution = $admin->institution;
-        $institution->update(['logo_path' => 'institutions/test-logo.jpg']);
+        $institution->update([
+            'logo_path' => 'institutions/test-logo.jpg',
+            'sub_title' => 'Madrasah Ibtidaiyah Tahfidz',
+        ]);
 
         $response = $this->actingAs($admin)->get(route('dashboard'));
 
         $response->assertOk();
         $response->assertSee($admin->name);
         $response->assertSee($admin->role_label);
+        $response->assertSee($institution->name);
+        $response->assertSee('Madrasah Ibtidaiyah Tahfidz');
+        $response->assertSee('mix-blend-multiply', false);
         $response->assertSee('Akun aktif: '.$admin->name.' ('.$admin->role_label.')', false);
         $response->assertSee('<img src="'.$institution->imageUrl('logo_path').'"', false);
         $response->assertDontSee('navbar-brand lg:hidden w-9 h-9 rounded-xl', false);

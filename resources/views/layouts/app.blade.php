@@ -110,13 +110,13 @@
                class="fixed inset-y-0 left-0 z-50 w-64 overflow-hidden bg-slate-900 text-white flex flex-col justify-between">
             <div class="flex-1 min-h-0 flex flex-col">
                 <!-- Brand Header -->
-                <div class="px-6 py-5 border-b border-slate-800 flex items-center justify-between gap-2">
+                <div class="px-5 h-16 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2 shrink-0">
                     <a href="{{ $user ? route($user->homeRouteName()) : url('/') }}" class="flex items-center min-w-0">
                         @php $platformLogo = \App\Models\Setting::platformLogoUrl(); @endphp
                         @if($tenant?->logo_path && $tenant->imageUrl('logo_path'))
-                            <img src="{{ $tenant->imageUrl('logo_path') }}" alt="{{ $tenant->name }}" class="h-9 w-auto max-w-[175px] object-contain">
+                            <img src="{{ $tenant->imageUrl('logo_path') }}" alt="{{ $tenant->name }}" class="h-9 w-auto max-w-[175px] object-contain mix-blend-multiply">
                         @elseif($platformLogo)
-                            <img src="{{ $platformLogo }}" alt="LPS" class="h-9 w-auto max-w-[175px] object-contain">
+                            <img src="{{ $platformLogo }}" alt="LPS" class="h-9 w-auto max-w-[175px] object-contain mix-blend-multiply">
                         @else
                             <img src="/favicon.png" alt="{{ $tenant?->name ?? 'LPS' }}" class="h-9 w-9 object-contain">
                         @endif
@@ -124,7 +124,7 @@
                     <button type="button" @click="toggle()"
                             title="Tutup sidebar (Ctrl/⌘ + \)"
                             aria-label="Tutup sidebar"
-                            class="p-1.5 -mr-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+                            class="p-1.5 -mr-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                         </svg>
@@ -272,7 +272,7 @@
                         </form>
                     </div>
                 @endif
-                <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3">
+                <header class="h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
                         <button type="button" id="sidebar-open-button" @click="toggle()"
                                 title="Buka/Tutup sidebar (Ctrl/⌘ + \)" aria-label="Buka/Tutup sidebar"
@@ -281,22 +281,23 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                             </svg>
                         </button>
-                        <a href="{{ $user ? route($user->homeRouteName()) : url('/') }}" class="flex items-center shrink-0">
+                        <a href="{{ $user ? route($user->homeRouteName()) : url('/') }}" class="flex items-center gap-2.5 sm:gap-3 min-w-0">
                             @if($tenant?->logo_path && $tenant->imageUrl('logo_path'))
-                                <img src="{{ $tenant->imageUrl('logo_path') }}" alt="{{ $tenant->name }}" class="h-8 sm:h-9 w-auto max-w-[160px] object-contain">
+                                <img src="{{ $tenant->imageUrl('logo_path') }}" alt="{{ $tenant->name }}" class="h-9 w-auto max-w-[140px] object-contain mix-blend-multiply shrink-0">
                             @elseif($platformLogo)
-                                <img src="{{ $platformLogo }}" alt="LPS" class="h-8 sm:h-9 w-auto max-w-[160px] object-contain">
+                                <img src="{{ $platformLogo }}" alt="LPS" class="h-9 w-auto max-w-[140px] object-contain mix-blend-multiply shrink-0">
                             @else
-                                <img src="/favicon.png" alt="{{ $tenant?->name ?? 'LPS' }}" class="h-8 w-8 sm:h-9 sm:w-9 object-contain">
+                                <img src="/favicon.png" alt="{{ $tenant?->name ?? 'LPS' }}" class="h-8 w-8 object-contain shrink-0">
                             @endif
+                            <div class="min-w-0">
+                                <span class="block text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">{{ $tenant?->name ?? 'LPS' }}</span>
+                                @if(filled($tenant?->sub_title))
+                                    <span class="block text-[11px] text-slate-500 leading-tight truncate mt-0.5">{{ $tenant->sub_title }}</span>
+                                @elseif(! $tenant)
+                                    <span class="block text-[11px] text-slate-500 leading-tight truncate mt-0.5">Laporan Pembelajaran Siswa</span>
+                                @endif
+                            </div>
                         </a>
-                        <span class="hidden sm:block h-6 w-px bg-slate-200 shrink-0" aria-hidden="true"></span>
-                        <div class="min-w-0">
-                            <h1 class="text-lg sm:text-xl font-bold text-slate-900 truncate">{{ $header ?? 'Dashboard' }}</h1>
-                            @if(isset($subheader))
-                                <p class="text-xs text-slate-500 mt-0.5 truncate">{{ $subheader }}</p>
-                            @endif
-                        </div>
                     </div>
 
                     <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
@@ -329,6 +330,12 @@
 
             <!-- Page Body -->
             <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+                <div class="mb-5">
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">{{ $header ?? 'Dashboard' }}</h1>
+                    @if(isset($subheader))
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">{{ $subheader }}</p>
+                    @endif
+                </div>
                 <!-- Flash Notification Messages -->
                 @if(session('success'))
                     <div class="mb-6 flex items-center gap-3 p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-sm font-medium shadow-xs">
