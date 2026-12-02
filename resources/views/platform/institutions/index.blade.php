@@ -36,6 +36,8 @@
         this.editModal = true;
     }
 }">
+    @includeWhen(session('reset_credentials'), 'partials.reset-credentials-card')
+
     <!-- Platform Metrics -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         @foreach([
@@ -149,17 +151,30 @@
                     <div class="space-y-2">
                         <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Bantu sebagai Admin</div>
                         @forelse($inst->admins as $admin)
-                            <form method="POST" action="{{ route('platform.institutions.impersonate', [$inst, $admin->id]) }}"
-                                  onsubmit="return confirm('Masuk ke {{ addslashes($inst->name) }} sebagai {{ addslashes($admin->name) }}? Sesi ini akan dicatat.')">
-                                @csrf
-                                <button type="submit" class="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 text-left transition">
-                                    <span class="min-w-0">
-                                        <span class="block text-sm font-semibold text-slate-800 truncate">{{ $admin->name }}</span>
-                                        <span class="block text-[11px] font-mono text-slate-400">{{ '@'.$admin->username }}</span>
-                                    </span>
-                                    <span class="shrink-0 text-xs font-semibold text-emerald-700">Masuk &rarr;</span>
-                                </button>
-                            </form>
+                            <div class="flex items-stretch gap-2">
+                                <form method="POST" action="{{ route('platform.institutions.impersonate', [$inst, $admin->id]) }}"
+                                      class="flex-1 min-w-0"
+                                      onsubmit="return confirm('Masuk ke {{ addslashes($inst->name) }} sebagai {{ addslashes($admin->name) }}? Sesi ini akan dicatat.')">
+                                    @csrf
+                                    <button type="submit" class="w-full h-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 text-left transition cursor-pointer">
+                                        <span class="min-w-0">
+                                            <span class="block text-sm font-semibold text-slate-800 truncate">{{ $admin->name }}</span>
+                                            <span class="block text-[11px] font-mono text-slate-400">{{ '@'.$admin->username }}</span>
+                                        </span>
+                                        <span class="shrink-0 text-xs font-semibold text-emerald-700">Masuk &rarr;</span>
+                                    </button>
+                                </form>
+                                @if(! $inst->isDemo())
+                                    <form method="POST" action="{{ route('platform.institutions.reset-admin-password', [$inst, $admin->id]) }}"
+                                          class="shrink-0"
+                                          onsubmit="return confirm('Reset kata sandi admin {{ addslashes($admin->name) }}? Sesi login lama akan langsung dikeluarkan.')">
+                                        @csrf
+                                        <button type="submit" title="Reset kata sandi admin" class="h-full px-3 py-2 rounded-xl border border-slate-200 bg-white hover:border-amber-300 hover:bg-amber-50 text-xs font-semibold text-slate-700 hover:text-amber-800 transition cursor-pointer">
+                                            Reset Sandi
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
                         @empty
                             <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">Lembaga ini belum memiliki akun Admin.</p>
                         @endforelse

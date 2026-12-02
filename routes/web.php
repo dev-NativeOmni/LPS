@@ -50,6 +50,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/institutions', [PlatformInstitutionController::class, 'store'])->name('institutions.store');
         Route::put('/institutions/{institution}', [PlatformInstitutionController::class, 'update'])->name('institutions.update');
         Route::post('/institutions/{institution}/toggle', [PlatformInstitutionController::class, 'toggle'])->name('institutions.toggle');
+        Route::post('/institutions/{institution}/admins/{user}/reset-password', [PlatformInstitutionController::class, 'resetAdminPassword'])->name('institutions.reset-admin-password');
         Route::post('/institutions/{institution}/impersonate/{user}', [ImpersonationController::class, 'start'])->name('institutions.impersonate');
         Route::post('/settings/logo', [PlatformInstitutionController::class, 'updateLogo'])->name('settings.logo');
         Route::delete('/settings/logo', [PlatformInstitutionController::class, 'deleteLogo'])->name('settings.logo.delete');
@@ -77,6 +78,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/users/import/template', [UserController::class, 'importTemplate'])->name('users.import.template');
         Route::post('/users/import', [UserController::class, 'import'])->name('users.import');
         Route::resource('users', UserController::class);
+        Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
 
         // Jadwal Kelas & Kalender Akademik (Admin)

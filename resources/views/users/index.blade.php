@@ -5,6 +5,8 @@
 
 @section('content')
 <div class="space-y-6">
+    @includeWhen(session('reset_credentials'), 'partials.reset-credentials-card')
+
     <!-- Top Action & Filter Bar -->
     <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
         <!-- Search & Filter Form -->
@@ -159,7 +161,7 @@
                                     <span class="text-amber-600 italic">Belum ditautkan ke santri</span>
                                 @elseif(in_array($u->role, \App\Models\User::CLASSROOM_SCOPED_ROLES, true))
                                     @if($u->classrooms->isNotEmpty())
-                                        <span class="text-slate-800 font-medium">Kelas: {{ $u->classrooms->pluck('name')->map(fn($n) => "Kelas {$n}")->join(', ') }}</span>
+                                        <span class="text-slate-800 font-medium">{{ \App\Models\Institution::term('class') }}: {{ $u->classrooms->map(fn ($c) => $c->displayName())->join(', ') }}</span>
                                     @else
                                         <span class="text-amber-600 italic">Belum ditugaskan ke kelas manapun</span>
                                     @endif
@@ -177,6 +179,15 @@
                                         </a>
 
                                         @if($u->id !== auth()->id())
+                                            <form action="{{ route('users.reset-password', $u->id) }}" method="POST" onsubmit="return confirm('Reset kata sandi {{ addslashes($u->name) }} dan buat kata sandi sementara baru?');">
+                                                @csrf
+                                                <button type="submit" class="p-1.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition cursor-pointer" title="Reset Kata Sandi">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                                                    </svg>
+                                                </button>
+                                            </form>
+
                                             <form action="{{ route('users.destroy', $u->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus akun pengguna ini?');">
                                                 @csrf
                                                 @method('DELETE')

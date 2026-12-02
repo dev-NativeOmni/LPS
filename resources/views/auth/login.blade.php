@@ -145,6 +145,38 @@
                 </button>
             </form>
 
+            <!-- Lupa Kata Sandi Help -->
+            @php
+                $rawPhone = $tenant?->phone ? preg_replace('/\D+/', '', $tenant->phone) : '';
+                if ($rawPhone !== '' && str_starts_with($rawPhone, '0')) {
+                    $rawPhone = '62'.substr($rawPhone, 1);
+                }
+                $waForgotText = $tenant
+                    ? "Assalamu'alaikum Admin {$tenant->name}, saya lupa kata sandi akun LPS saya. Mohon bantuan reset kata sandi."
+                    : '';
+            @endphp
+            <div x-data="{ showForgot: false }" class="mt-4 text-center">
+                <button type="button" @click="showForgot = !showForgot"
+                    class="text-xs font-medium text-emerald-700 hover:text-emerald-800 transition cursor-pointer">
+                    Lupa kata sandi?
+                </button>
+
+                <div x-show="showForgot" x-cloak class="mt-3 p-3.5 rounded-2xl bg-[#F2F2F7]/90 border border-black/[0.05] text-left text-xs text-slate-600 space-y-2">
+                    <p class="leading-relaxed">
+                        <strong>Guru, Staf, &amp; Wali Murid:</strong> Silakan hubungi Admin {{ $tenant?->name ?? 'lembaga Anda' }} untuk dibuatkan kata sandi sementara melalui menu <em>Kelola Pengguna</em>.
+                    </p>
+                    <p class="leading-relaxed text-[11px] text-slate-500">
+                        <strong>Admin Lembaga:</strong> Hubungi pengelola platform LPS untuk reset kata sandi akun Admin.
+                    </p>
+                    @if($rawPhone !== '')
+                        <a href="https://wa.me/{{ $rawPhone }}?text={{ rawurlencode($waForgotText) }}" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex w-full items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition">
+                            Hubungi Admin via WhatsApp ({{ $tenant->phone }})
+                        </a>
+                    @endif
+                </div>
+            </div>
+
             <!-- Quick Demo Role Switcher -->
             {{-- Demo accounts are only offered on local development installs, never in production. --}}
             @if(app()->environment('local') && $demoAccounts->isEmpty())

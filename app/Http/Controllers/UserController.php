@@ -6,13 +6,16 @@ use App\Exports\UserImportTemplateExport;
 use App\Exports\UsersExport;
 use App\Imports\UsersImport;
 use App\Models\Classroom;
+use App\Models\Institution;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
@@ -239,6 +242,44 @@ class UserController extends Controller
         $user->children()->sync($user->role === User::ROLE_WALI_MURID ? $studentIds : []);
 
         return redirect()->route('users.index')->with('success', "Data pengguna {$user->name} berhasil diperbarui.");
+    }
+
+    /**
+     * Reset a managed user's password, issue a one-time temporary password,
+     * and invalidate active sessions.
+     */
+    public function resetPassword(User $user): RedirectResponse
+    {
+        if ($user->id === Auth::id()) {
+            return back()->with('error', 'Gunakan menu Ubah Kata Sandi untuk mengganti kata sandi akun Anda sendiri.');
+        }
+
+        $this->authorizeManage(Auth::user(), $user);
+
+        if ($user->institution?->isDemo()) {
+            return back()->with('error', 'Kata sandi akun demo tidak dapat di-reset.');
+        }
+
+        $temporaryPassword = Str::password(10, symbols: false);
+        $user->forceFill([
+            'password' => $temporaryPassword,
+            'remember_token' => null,
+        ])->save();
+
+        DB::table('sessions')->where('user_id', $user->id)->delete();
+
+        $institution = $user->institution ?? Institution::current();
+
+        return redirect()->route('users.index')
+            ->with('success', "Kata sandi pengguna {$user->name} (@{$user->username}) berhasil di-reset.")
+            ->with('reset_credentials', [
+                'name' => $user->name,
+                'username' => $user->username,
+                'role_label' => $user->role_label,
+                'password' => $temporaryPassword,
+                'institution' => $institution->name,
+                'portal_url' => route('gateway.direct', $institution->token),
+            ]);
     }
 
     /**

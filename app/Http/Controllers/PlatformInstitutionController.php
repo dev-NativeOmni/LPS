@@ -179,6 +179,41 @@ class PlatformInstitutionController extends Controller
             ->with('success', "Status lembaga '{$institution->name}' berhasil {$statusText}.");
     }
 
+    /**
+     * Reset an institution Admin's password, issue a one-time temporary password,
+     * and invalidate active sessions.
+     */
+    public function resetAdminPassword(Institution $institution, int $user): RedirectResponse
+    {
+        if ($institution->isDemo()) {
+            return redirect()->route('platform.institutions.index')
+                ->with('error', 'Kata sandi akun lembaga demo tidak dapat di-reset.');
+        }
+
+        $admin = TenantContext::withoutScope(fn () => User::where('institution_id', $institution->id)
+            ->where('role', User::ROLE_ADMIN)
+            ->findOrFail($user));
+
+        $temporaryPassword = Str::password(10, symbols: false);
+        $admin->forceFill([
+            'password' => $temporaryPassword,
+            'remember_token' => null,
+        ])->save();
+
+        DB::table('sessions')->where('user_id', $admin->id)->delete();
+
+        return redirect()->route('platform.institutions.index')
+            ->with('success', "Kata sandi admin @{$admin->username} berhasil di-reset dan sesi lama telah dikeluarkan.")
+            ->with('reset_credentials', [
+                'name' => $admin->name,
+                'username' => $admin->username,
+                'role_label' => $admin->role_label,
+                'password' => $temporaryPassword,
+                'institution' => $institution->name,
+                'portal_url' => route('gateway.direct', $institution->token),
+            ]);
+    }
+
     private function generateToken(string $name): string
     {
         $prefix = substr(strtoupper(Str::slug($name, '')), 0, 8);
