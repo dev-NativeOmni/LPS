@@ -143,5 +143,7 @@ class LayoutNavigationTest extends TestCase
         $response->assertSee('Akun aktif: '.$admin->name.' ('.$admin->role_label.')', false);
         $response->assertSee('<img src="'.$institution->imageUrl('logo_path').'"', false);
         $response->assertDontSee('navbar-brand lg:hidden w-9 h-9 rounded-xl', false);
+        $response->assertDontSee('mouseenter="peek()"', false);
+        $response->assertDontSee('Token: '.$institution->token);
     }
 }

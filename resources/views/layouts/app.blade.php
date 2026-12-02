@@ -17,24 +17,17 @@
         function sidebarLayout() {
             return {
                 pinned: !document.documentElement.classList.contains('sidebar-unpinned'),
-                peeking: false,
                 mobileOpen: false,
-                hideTimer: null,
                 desktopQuery: window.matchMedia('(min-width: 1024px)'),
-                get isOpen() {
-                    return this.peeking || this.mobileOpen;
-                },
                 init() {
                     this.$watch('pinned', (value) => {
                         document.documentElement.classList.toggle('sidebar-unpinned', !value);
                         try {
                             localStorage.setItem('lps.sidebar.pinned', value ? '1' : '0');
                         } catch (e) {}
-                        this.peeking = false;
                     });
                     this.desktopQuery.addEventListener('change', () => {
                         this.mobileOpen = false;
-                        this.peeking = false;
                     });
                 },
                 toggle() {
@@ -44,37 +37,22 @@
                         this.mobileOpen = !this.mobileOpen;
                     }
                 },
-                peek() {
-                    if (this.pinned || !this.desktopQuery.matches) {
-                        return;
-                    }
-                    clearTimeout(this.hideTimer);
-                    this.peeking = true;
-                },
-                scheduleHide() {
-                    if (!this.peeking) {
-                        return;
-                    }
-                    clearTimeout(this.hideTimer);
-                    this.hideTimer = setTimeout(() => this.peeking = false, 300);
-                },
                 onKeydown(event) {
                     if (event.key === '\\' && (event.metaKey || event.ctrlKey)) {
                         event.preventDefault();
                         this.toggle();
                     } else if (event.key === 'Escape') {
                         this.mobileOpen = false;
-                        this.peeking = false;
                     }
                 },
             };
         }
     </script>
     <style>
-        /* Sidebar: drawer on mobile, pinned or auto-hide (floating) on desktop */
+        /* Sidebar: drawer on mobile, click-toggled on desktop */
         #app-sidebar {
             transform: translateX(-100%);
-            transition: transform .22s ease, top .22s ease, bottom .22s ease, left .22s ease, border-radius .22s ease;
+            transition: transform .22s ease;
         }
         #app-sidebar.is-open {
             transform: none;
@@ -88,22 +66,10 @@
                 transition: padding-left .22s ease;
             }
             html.sidebar-unpinned #app-sidebar {
-                top: .5rem;
-                bottom: .5rem;
-                left: .5rem;
-                border-radius: 1rem;
-                overflow: hidden;
-                box-shadow: 0 25px 50px -12px rgb(0 0 0 / .45);
-                transform: translateX(calc(-100% - 1rem));
-            }
-            html.sidebar-unpinned #app-sidebar.is-open {
-                transform: none;
+                transform: translateX(-100%);
             }
             html.sidebar-unpinned #app-main {
                 padding-left: 0;
-            }
-            html.sidebar-unpinned #sidebar-open-button {
-                display: inline-flex;
             }
         }
     </style>
@@ -135,44 +101,32 @@
     @endphp
 
     <div class="min-h-full" x-data="sidebarLayout()" @keydown.window="onKeydown($event)">
-        <!-- Hover zone on the left edge that reveals the auto-hidden sidebar -->
-        <div class="hidden lg:block fixed inset-y-0 left-0 w-3 z-30" x-show="!pinned" @mouseenter="peek()"></div>
-
         <!-- Mobile backdrop -->
         <div x-show="mobileOpen" x-transition.opacity x-cloak @click="mobileOpen = false" class="fixed inset-0 z-45 bg-slate-900/50 lg:hidden" style="display: none;"></div>
 
         <!-- Sidebar Navigation -->
         <aside id="app-sidebar"
-               :class="{ 'is-open': isOpen }"
-               @mouseenter="peek()"
-               @mouseleave="scheduleHide()"
+               :class="{ 'is-open': mobileOpen }"
                class="fixed inset-y-0 left-0 z-50 w-64 overflow-hidden bg-slate-900 text-white flex flex-col justify-between">
             <div class="flex-1 min-h-0 flex flex-col">
                 <!-- Brand Header -->
                 <div class="px-6 py-5 border-b border-slate-800 flex items-center justify-between gap-2">
-                    <a href="{{ $user ? route($user->homeRouteName()) : url('/') }}" class="flex items-center gap-3 min-w-0 flex-1">
+                    <a href="{{ $user ? route($user->homeRouteName()) : url('/') }}" class="flex items-center min-w-0">
                         @php $platformLogo = \App\Models\Setting::platformLogoUrl(); @endphp
                         @if($tenant?->logo_path && $tenant->imageUrl('logo_path'))
-                            <img src="{{ $tenant->imageUrl('logo_path') }}" alt="{{ $tenant->name }}" class="h-9 w-auto max-w-[140px] object-contain shrink-0">
+                            <img src="{{ $tenant->imageUrl('logo_path') }}" alt="{{ $tenant->name }}" class="h-9 w-auto max-w-[175px] object-contain">
                         @elseif($platformLogo)
-                            <img src="{{ $platformLogo }}" alt="LPS" class="h-9 w-auto max-w-[140px] object-contain shrink-0">
+                            <img src="{{ $platformLogo }}" alt="LPS" class="h-9 w-auto max-w-[175px] object-contain">
                         @else
-                            <img src="/favicon.png" alt="{{ $tenant?->name ?? 'LPS' }}" class="h-9 w-9 object-contain shrink-0">
+                            <img src="/favicon.png" alt="{{ $tenant?->name ?? 'LPS' }}" class="h-9 w-9 object-contain">
                         @endif
-                        <div class="min-w-0">
-                            <span class="text-base font-bold tracking-tight text-white block truncate">{{ $tenant?->name ?? 'LPS' }}</span>
-                            <span class="text-[10px] text-emerald-400 font-mono uppercase tracking-wider block truncate">Token: {{ $tenant?->token ?? ($isSuperAdmin ? 'SUPER ADMIN' : 'MULTI-TENANT') }}</span>
-                        </div>
                     </a>
                     <button type="button" @click="toggle()"
-                            :title="pinned ? 'Sembunyikan otomatis sidebar (Ctrl/⌘ + \\)' : 'Sematkan sidebar (Ctrl/⌘ + \\)'"
-                            :aria-label="pinned ? 'Sembunyikan otomatis sidebar' : 'Sematkan sidebar'"
-                            class="p-1.5 -mr-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                            title="Tutup sidebar (Ctrl/⌘ + \)"
+                            aria-label="Tutup sidebar"
+                            class="p-1.5 -mr-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <rect x="3" y="4" width="18" height="16" rx="2" stroke-width="2"/>
-                            <path stroke-linecap="round" stroke-width="2" d="M9 4v16"/>
-                            <path x-show="pinned" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 10l-2 2 2 2"/>
-                            <path x-show="!pinned" x-cloak stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l2 2-2 2"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                         </svg>
                     </button>
                 </div>
@@ -320,12 +274,11 @@
                 @endif
                 <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3 min-w-0">
-                        <button type="button" id="sidebar-open-button" @click="toggle()" @mouseenter="peek()" @mouseleave="scheduleHide()"
-                                title="Tampilkan sidebar (Ctrl/⌘ + \)" aria-label="Tampilkan sidebar"
-                                class="lg:hidden inline-flex p-2 -ml-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition">
+                        <button type="button" id="sidebar-open-button" @click="toggle()"
+                                title="Buka/Tutup sidebar (Ctrl/⌘ + \)" aria-label="Buka/Tutup sidebar"
+                                class="inline-flex p-2 -ml-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <rect x="3" y="4" width="18" height="16" rx="2" stroke-width="2"/>
-                                <path stroke-linecap="round" stroke-width="2" d="M9 4v16"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                             </svg>
                         </button>
                         <a href="{{ $user ? route($user->homeRouteName()) : url('/') }}" class="flex items-center shrink-0">
