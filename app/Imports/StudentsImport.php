@@ -4,6 +4,7 @@ namespace App\Imports;
 
 use App\Models\Classroom;
 use App\Models\Student;
+use App\Services\ParentAccountProvisioner;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\SkipsFailures;
 use Maatwebsite\Excel\Concerns\SkipsOnError;
@@ -23,6 +24,10 @@ class StudentsImport implements SkipsOnError, SkipsOnFailure, ToModel, WithCusto
     public int $created = 0;
 
     public int $updated = 0;
+
+    public int $parentsCreated = 0;
+
+    public int $parentsLinked = 0;
 
     /** @var list<string> */
     public array $rowErrors = [];
@@ -64,6 +69,16 @@ class StudentsImport implements SkipsOnError, SkipsOnFailure, ToModel, WithCusto
         $student->is_active = $this->normalizeActiveStatus((string) ($row['status_aktif'] ?? 'Aktif'));
 
         $isNew ? $this->created++ : $this->updated++;
+
+        $parentPhone = trim((string) ($row['no_wa_wali'] ?? $row['no_hp_wali'] ?? ''));
+        $parentName = trim((string) ($row['nama_wali'] ?? ''));
+        if ($parentPhone !== '' || $parentName !== '') {
+            $student->save();
+            $res = ParentAccountProvisioner::findOrCreateForStudent($student, $parentPhone, $parentName);
+            $res['created'] ? $this->parentsCreated++ : $this->parentsLinked++;
+
+            return null;
+        }
 
         return $student;
     }

@@ -277,6 +277,7 @@ class UserController extends Controller
                 'username' => $user->username,
                 'role_label' => $user->role_label,
                 'password' => $temporaryPassword,
+                'phone' => $user->phone,
                 'institution' => $institution->name,
                 'portal_url' => route('gateway.direct', $institution->token),
             ]);

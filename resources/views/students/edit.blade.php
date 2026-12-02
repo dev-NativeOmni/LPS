@@ -57,6 +57,41 @@
             </label>
         </div>
 
+        <!-- Tautan Akun Wali Murid -->
+        <div class="pt-4 border-t border-slate-200 space-y-2.5">
+            <input type="hidden" name="sync_parents" value="1">
+            <div>
+                <h3 class="text-sm font-bold text-slate-900">Wali Murid Tertaut</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Centang akun wali murid yang berhak melihat rapor santri ini.</p>
+            </div>
+
+            @php
+                $selectedParents = old('parent_ids', $student->parents->pluck('id')->all());
+            @endphp
+            @if($parents->isEmpty())
+                <p class="text-xs text-slate-400 italic p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    Belum ada akun wali murid di lembaga ini.
+                </p>
+            @else
+                <div class="max-h-48 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100 bg-slate-50/50">
+                    @foreach($parents as $parent)
+                        <label class="flex items-center gap-3 px-3.5 py-2.5 text-xs hover:bg-white cursor-pointer transition">
+                            <input type="checkbox" name="parent_ids[]" value="{{ $parent->id }}"
+                                {{ in_array($parent->id, $selectedParents) ? 'checked' : '' }}
+                                class="rounded-sm text-emerald-600 focus:ring-emerald-500">
+                            <div class="min-w-0 flex-1">
+                                <span class="font-semibold text-slate-800">{{ $parent->name }}</span>
+                                <span class="font-mono text-slate-500 ml-1">({{ '@'.$parent->username }})</span>
+                                @if($parent->children->isNotEmpty())
+                                    <span class="block text-[11px] text-slate-400 truncate">Anak: {{ $parent->children->pluck('name')->join(', ') }}</span>
+                                @endif
+                            </div>
+                        </label>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+
         <div class="flex items-center justify-end gap-3 pt-6 border-t border-slate-200">
             <a href="{{ route('students.index') }}" class="px-5 py-2.5 text-slate-600 hover:text-slate-900 text-sm font-medium transition">
                 Batal

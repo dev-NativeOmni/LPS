@@ -6,10 +6,14 @@ use App\Exports\StudentImportTemplateExport;
 use App\Exports\StudentsExport;
 use App\Imports\StudentsImport;
 use App\Models\Classroom;
+use App\Models\Institution;
 use App\Models\Student;
+use App\Models\User;
+use App\Services\ParentAccountProvisioner;
 use App\Services\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
@@ -23,7 +27,7 @@ class StudentController extends Controller
     public function index(Request $request): View
     {
         $classrooms = Classroom::orderBy('name')->get();
-        $query = Student::with('classroom')->latest();
+        $query = Student::with(['classroom', 'parents'])->latest();
 
         if ($request->filled('classroom_id')) {
             $query->where('classroom_id', $request->classroom_id);
@@ -48,8 +52,12 @@ class StudentController extends Controller
     public function create(): View
     {
         $classrooms = Classroom::orderBy('name')->get();
+        $parents = User::where('role', User::ROLE_WALI_MURID)
+            ->with('children:id,name')
+            ->orderBy('name')
+            ->get();
 
-        return view('students.create', compact('classrooms'));
+        return view('students.create', compact('classrooms', 'parents'));
     }
 
     /**
@@ -63,11 +71,93 @@ class StudentController extends Controller
             'classroom_id' => 'required|exists:classrooms,id',
             'gender' => 'required|in:L,P',
             'is_active' => 'nullable|boolean',
+            'parent_mode' => 'nullable|in:auto,existing,none',
+            'parent_phone' => 'nullable|string|max:30',
+            'parent_name' => 'nullable|string|max:255',
+            'existing_parent_id' => 'nullable|integer|exists:users,id',
         ]);
 
-        $validated['is_active'] = $request->boolean('is_active', true);
+        $studentData = [
+            'nis' => $validated['nis'],
+            'name' => $validated['name'],
+            'classroom_id' => $validated['classroom_id'],
+            'gender' => $validated['gender'],
+            'is_active' => $request->boolean('is_active', true),
+        ];
 
-        Student::create($validated);
+        $mode = $request->input('parent_mode', 'none');
+
+        $outcome = DB::transaction(function () use ($studentData, $mode, $request): array {
+            $student = Student::create($studentData);
+
+            if ($mode === 'existing' && $request->filled('existing_parent_id')) {
+                $parent = User::where('role', User::ROLE_WALI_MURID)
+                    ->findOrFail($request->integer('existing_parent_id'));
+                $student->parents()->syncWithoutDetaching([$parent->id]);
+
+                return [
+                    'student' => $student,
+                    'parent' => $parent,
+                    'created' => false,
+                    'password' => null,
+                    'action' => 'existing',
+                ];
+            }
+
+            if ($mode === 'auto' && ($request->filled('parent_phone') || $request->filled('parent_name'))) {
+                $provisioned = ParentAccountProvisioner::findOrCreateForStudent(
+                    $student,
+                    $request->input('parent_phone'),
+                    $request->input('parent_name')
+                );
+
+                return [
+                    'student' => $student,
+                    'parent' => $provisioned['parent'],
+                    'created' => $provisioned['created'],
+                    'password' => $provisioned['password'],
+                    'action' => $provisioned['created'] ? 'created' : 'merged',
+                ];
+            }
+
+            return [
+                'student' => $student,
+                'parent' => null,
+                'created' => false,
+                'password' => null,
+                'action' => 'none',
+            ];
+        });
+
+        $student = $outcome['student'];
+        $parent = $outcome['parent'];
+
+        if ($outcome['action'] === 'created' && $parent) {
+            $institution = Institution::current();
+
+            return redirect()->route('students.index')
+                ->with('success', "Data santri {$student->name} dan akun wali @{$parent->username} berhasil dibuat.")
+                ->with('reset_credentials', [
+                    'title' => 'Akun Wali Murid Baru (Hanya Ditampilkan Sekali)',
+                    'name' => $parent->name,
+                    'username' => $parent->username,
+                    'role_label' => $parent->role_label,
+                    'password' => $outcome['password'],
+                    'phone' => $parent->phone,
+                    'institution' => $institution->name,
+                    'portal_url' => route('gateway.direct', $institution->token),
+                ]);
+        }
+
+        if ($outcome['action'] === 'merged' && $parent) {
+            return redirect()->route('students.index')
+                ->with('success', "Data santri {$student->name} berhasil ditambahkan dan otomatis digabungkan ke akun wali yang sudah ada: {$parent->name} (@{$parent->username}).");
+        }
+
+        if ($outcome['action'] === 'existing' && $parent) {
+            return redirect()->route('students.index')
+                ->with('success', "Data santri {$student->name} berhasil ditambahkan dan ditautkan ke wali {$parent->name} (@{$parent->username}).");
+        }
 
         return redirect()->route('students.index')->with('success', 'Data santri berhasil ditambahkan.');
     }
@@ -77,9 +167,14 @@ class StudentController extends Controller
      */
     public function edit(Student $student): View
     {
+        $student->load('parents');
         $classrooms = Classroom::orderBy('name')->get();
+        $parents = User::where('role', User::ROLE_WALI_MURID)
+            ->with('children:id,name')
+            ->orderBy('name')
+            ->get();
 
-        return view('students.edit', compact('student', 'classrooms'));
+        return view('students.edit', compact('student', 'classrooms', 'parents'));
     }
 
     /**
@@ -93,11 +188,26 @@ class StudentController extends Controller
             'classroom_id' => 'required|exists:classrooms,id',
             'gender' => 'required|in:L,P',
             'is_active' => 'nullable|boolean',
+            'sync_parents' => 'nullable|boolean',
+            'parent_ids' => 'nullable|array',
+            'parent_ids.*' => 'integer|exists:users,id',
         ]);
 
-        $validated['is_active'] = $request->boolean('is_active', true);
+        $student->update([
+            'nis' => $validated['nis'],
+            'name' => $validated['name'],
+            'classroom_id' => $validated['classroom_id'],
+            'gender' => $validated['gender'],
+            'is_active' => $request->boolean('is_active', true),
+        ]);
 
-        $student->update($validated);
+        if ($request->boolean('sync_parents')) {
+            $validParentIds = User::where('role', User::ROLE_WALI_MURID)
+                ->whereIn('id', $request->input('parent_ids', []))
+                ->pluck('id')
+                ->all();
+            $student->parents()->sync($validParentIds);
+        }
 
         return redirect()->route('students.index')->with('success', 'Data santri berhasil diperbarui.');
     }
@@ -182,6 +292,9 @@ class StudentController extends Controller
         }
 
         $summary = "Impor selesai: {$import->created} santri baru ditambahkan, {$import->updated} santri diperbarui.";
+        if ($import->parentsCreated > 0 || $import->parentsLinked > 0) {
+            $summary .= " Akun wali: {$import->parentsCreated} dibuat baru, {$import->parentsLinked} ditautkan ke akun yang sudah ada.";
+        }
 
         $redirect = redirect()->route('students.index')->with('success', $summary);
 

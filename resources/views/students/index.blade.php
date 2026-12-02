@@ -5,6 +5,8 @@
 
 @section('content')
 <div class="space-y-6">
+    @includeWhen(session('reset_credentials'), 'partials.reset-credentials-card')
+
     <!-- Top Action & Filter Bar -->
     <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
         <!-- Search & Filter Form -->
@@ -67,7 +69,7 @@
                     </div>
 
                     <p class="text-xs text-slate-500">
-                        Unggah berkas Excel (.xlsx) atau CSV dengan kolom: <strong>NIS, Nama Lengkap, Kelas, Jenis Kelamin, Status Aktif</strong>.
+                        Unggah berkas Excel (.xlsx) atau CSV dengan kolom: <strong>NIS, Nama Lengkap, Kelas, Jenis Kelamin, Status Aktif</strong> (opsional: <strong>Nama Wali, No WA Wali</strong> untuk membuat/menggabungkan akun wali otomatis).
                         Santri dengan NIS yang sudah ada akan diperbarui datanya; NIS baru akan ditambahkan sebagai santri baru.
                     </p>
 
@@ -113,13 +115,18 @@
                             <td class="px-6 py-4 font-mono font-medium text-slate-800 text-xs">
                                 {{ $st->nis }}
                             </td>
-                            <td class="px-6 py-4 font-semibold text-slate-900">
-                                <a href="{{ route('students.show', $st->id) }}" class="hover:text-emerald-600 transition flex items-center gap-1.5 group">
+                            <td class="px-6 py-4">
+                                <a href="{{ route('students.show', $st->id) }}" class="font-semibold text-slate-900 hover:text-emerald-600 transition flex items-center gap-1.5 group">
                                     <span>{{ $st->name }}</span>
                                     <svg class="w-3.5 h-3.5 text-slate-300 group-hover:text-emerald-500 opacity-0 group-hover:opacity-100 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
                                     </svg>
                                 </a>
+                                @if($st->parents->isNotEmpty())
+                                    <div class="text-[11px] text-slate-400 mt-0.5">
+                                        Wali: {{ $st->parents->map(fn ($p) => $p->name.' (@'.$p->username.')')->join(', ') }}
+                                    </div>
+                                @endif
                             </td>
                             <td class="px-6 py-4">
                                 <span class="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-medium bg-slate-100 text-slate-700">
