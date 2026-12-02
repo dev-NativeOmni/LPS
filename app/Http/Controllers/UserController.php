@@ -9,6 +9,7 @@ use App\Models\Classroom;
 use App\Models\Institution;
 use App\Models\Student;
 use App\Models\User;
+use App\Services\ImportCredentialStore;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -59,9 +60,15 @@ class UserController extends Controller
     {
         $request->validate([
             'file' => 'required|file|mimes:xlsx,xls,csv|max:5120',
+            'auto_create_classrooms' => 'nullable|boolean',
+            'auto_generate_credentials' => 'nullable|boolean',
         ]);
 
-        $import = new UsersImport($request->user());
+        $import = new UsersImport(
+            importer: $request->user(),
+            autoCreateClassrooms: $request->boolean('auto_create_classrooms', false),
+            autoGenerateCredentials: $request->boolean('auto_generate_credentials', false),
+        );
 
         try {
             Excel::import($import, $request->file('file'));
@@ -73,8 +80,16 @@ class UserController extends Controller
             return back()->withErrors($import->rowErrors ?: ['File tidak berisi data pengguna yang valid untuk diimpor.']);
         }
 
-        $redirect = redirect()->route('users.index')
-            ->with('success', "Impor selesai: {$import->created} akun baru dibuat, {$import->updated} akun diperbarui.");
+        if ($import->createdCredentials !== []) {
+            ImportCredentialStore::put($import->createdCredentials);
+        }
+
+        $summary = "Impor selesai: {$import->created} akun baru dibuat, {$import->updated} akun diperbarui.";
+        if ($import->classroomResolver->autoCreated > 0) {
+            $summary .= " {$import->classroomResolver->autoCreated} kelas dibuat otomatis.";
+        }
+
+        $redirect = redirect()->route('users.index')->with('success', $summary);
 
         return $import->rowErrors ? $redirect->withErrors($import->rowErrors) : $redirect;
     }

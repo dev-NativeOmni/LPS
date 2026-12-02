@@ -9,6 +9,7 @@ use App\Models\Classroom;
 use App\Models\Institution;
 use App\Models\Student;
 use App\Models\User;
+use App\Services\ImportCredentialStore;
 use App\Services\ParentAccountProvisioner;
 use App\Services\TenantContext;
 use Illuminate\Http\RedirectResponse;
@@ -275,9 +276,12 @@ class StudentController extends Controller
     {
         $request->validate([
             'file' => 'required|file|mimes:xlsx,xls,csv|max:5120',
+            'auto_create_classrooms' => 'nullable|boolean',
         ]);
 
-        $import = new StudentsImport;
+        $import = new StudentsImport(
+            autoCreateClassrooms: $request->boolean('auto_create_classrooms', false),
+        );
 
         try {
             Excel::import($import, $request->file('file'));
@@ -291,7 +295,14 @@ class StudentController extends Controller
             return back()->withErrors($errors ?: ['File tidak berisi data santri yang valid untuk diimpor.']);
         }
 
+        if ($import->createdCredentials !== []) {
+            ImportCredentialStore::put(array_values($import->createdCredentials));
+        }
+
         $summary = "Impor selesai: {$import->created} santri baru ditambahkan, {$import->updated} santri diperbarui.";
+        if ($import->classroomResolver->autoCreated > 0) {
+            $summary .= " {$import->classroomResolver->autoCreated} kelas dibuat otomatis.";
+        }
         if ($import->parentsCreated > 0 || $import->parentsLinked > 0) {
             $summary .= " Akun wali: {$import->parentsCreated} dibuat baru, {$import->parentsLinked} ditautkan ke akun yang sudah ada.";
         }

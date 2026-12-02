@@ -6,6 +6,7 @@
 @section('content')
 <div class="space-y-6">
     @includeWhen(session('reset_credentials'), 'partials.reset-credentials-card')
+    @includeWhen(\App\Services\ImportCredentialStore::has(), 'partials.import-credentials-banner')
 
     <!-- Top Action & Filter Bar -->
     <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
@@ -70,7 +71,7 @@
                     </div>
 
                     <p class="text-xs text-slate-500">
-                        Kolom: <strong>Nama Lengkap, Username, Email, Peran, Kelas, NIS Santri, Password</strong>.
+                        Kolom: <strong>Nama Lengkap, Username, Email, Peran, Kelas, NIS Santri, Password, No WA</strong>.
                         Username yang sudah ada akan diperbarui; username baru dibuat sebagai akun baru.
                     </p>
 
@@ -78,8 +79,7 @@
                         <li><strong>Peran</strong> diisi kode: <code class="text-slate-700">admin, guru, wali_kelas, kesantrian, tu, wali_murid</code>.</li>
                         <li><strong>Kelas</strong> untuk guru, wali_kelas, dan kesantrian; beberapa kelas dipisah koma, contoh <code class="text-slate-700">1, 2</code>.</li>
                         <li><strong>NIS Santri</strong> wajib untuk wali_murid. Wali dengan beberapa anak cukup satu baris; NIS dipisah koma, contoh <code class="text-slate-700">2026001, 2026002</code>.</li>
-                        <li><strong>Password</strong> wajib untuk akun baru (min. 8 karakter). Kosongkan untuk akun lama agar password tidak berubah.</li>
-                        <li>Hapus file Excel berisi password setelah impor selesai.</li>
+                        <li><strong>Username &amp; Password</strong> bisa dikosongkan untuk akun baru bila opsi pembuatan otomatis dicentang (memakai No WA / sandi acak).</li>
                     </ul>
 
                     <a href="{{ route('users.import.template') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline">
@@ -93,6 +93,21 @@
                         @csrf
                         <input type="file" name="file" accept=".xlsx,.xls,.csv" required
                             class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+
+                        <div class="space-y-2 pt-1">
+                            <label class="flex items-start gap-2 text-xs text-slate-600 cursor-pointer">
+                                <input type="checkbox" name="auto_create_classrooms" value="1" checked class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                                <span>Buat kelas otomatis jika nama kelas belum ada di Daftar Kelas.</span>
+                            </label>
+                            <label class="flex items-start gap-2 text-xs text-slate-600 cursor-pointer">
+                                <input type="checkbox" name="auto_generate_credentials" value="1" checked class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                                <span>Buat Username (dari No WA/Nama) &amp; Password acak otomatis jika dikosongkan.</span>
+                            </label>
+                        </div>
+
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] text-slate-500">
+                            Setup lembaga baru dari nol? Gunakan <a href="{{ route('onboarding-import.index') }}" class="font-semibold text-emerald-700 hover:underline">Impor Awal Lembaga (Multi-Sheet)</a>.
+                        </div>
 
                         <div class="flex items-center justify-end gap-2 pt-2">
                             <button type="button" @click="showImport = false" class="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 transition">Batal</button>

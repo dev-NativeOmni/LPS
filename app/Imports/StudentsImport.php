@@ -2,24 +2,21 @@
 
 namespace App\Imports;
 
-use App\Models\Classroom;
 use App\Models\Student;
+use App\Services\ClassroomResolver;
 use App\Services\ParentAccountProvisioner;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Concerns\Importable;
-use Maatwebsite\Excel\Concerns\SkipsFailures;
-use Maatwebsite\Excel\Concerns\SkipsOnError;
-use Maatwebsite\Excel\Concerns\SkipsOnFailure;
-use Maatwebsite\Excel\Concerns\ToModel;
+use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
-use Maatwebsite\Excel\Concerns\WithValidation;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
-use Throwable;
 
-class StudentsImport implements SkipsOnError, SkipsOnFailure, ToModel, WithCustomValueBinder, WithHeadingRow, WithValidation
+class StudentsImport implements ToCollection, WithCustomValueBinder, WithHeadingRow
 {
-    use Importable, SkipsFailures;
+    use Importable;
 
     public int $created = 0;
 
@@ -32,80 +29,112 @@ class StudentsImport implements SkipsOnError, SkipsOnFailure, ToModel, WithCusto
     /** @var list<string> */
     public array $rowErrors = [];
 
-    /** @var array<string, int> classroom name => id */
-    protected array $classroomIdsByName;
+    /** @var array<int, array{role_label: string, name: string, context: string, username: string, password: string, phone: ?string}> */
+    public array $createdCredentials = [];
 
-    public function __construct()
-    {
-        $this->classroomIdsByName = Classroom::pluck('id', 'name')->all();
+    public ClassroomResolver $classroomResolver;
+
+    public function __construct(
+        bool $autoCreateClassrooms = false,
+        ?ClassroomResolver $classroomResolver = null,
+        protected string $errorPrefix = '',
+    ) {
+        $this->classroomResolver = $classroomResolver ?? new ClassroomResolver($autoCreateClassrooms);
     }
 
-    public function model(array $row): ?Student
+    /**
+     * @param  Collection<int, Collection<string, mixed>>  $rows
+     */
+    public function collection(Collection $rows): void
     {
-        $nis = trim((string) ($row['nis'] ?? ''));
-        $classroomName = trim((string) ($row['kelas'] ?? ''));
-        $classroomId = $this->classroomIdsByName[$classroomName] ?? null;
+        foreach ($rows as $index => $row) {
+            $values = $row->map(fn ($value) => trim((string) $value))->all();
 
-        if (! $classroomId) {
-            $this->rowErrors[] = "NIS {$nis}: Kelas '{$classroomName}' tidak ditemukan. Pastikan nama kelas sama persis dengan Data Kelas.";
+            if (implode('', $values) === '') {
+                continue;
+            }
 
-            return null;
+            $error = $this->importRow($values);
+            if ($error !== null) {
+                $rowNumber = $index + 2;
+                $this->rowErrors[] = "{$this->errorPrefix}Baris {$rowNumber}: {$error}";
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, string>  $row
+     */
+    protected function importRow(array $row): ?string
+    {
+        $validator = Validator::make($row, [
+            'nis' => ['required', 'string', 'max:50'],
+            'nama_lengkap' => ['required', 'string', 'max:255'],
+            'kelas' => ['required', 'string'],
+            'jenis_kelamin' => ['required', 'string'],
+        ], [
+            'nis.required' => 'NIS wajib diisi.',
+            'nama_lengkap.required' => 'Nama Lengkap wajib diisi.',
+            'kelas.required' => 'Kelas wajib diisi.',
+            'jenis_kelamin.required' => 'Jenis Kelamin wajib diisi.',
+        ]);
+
+        if ($validator->fails()) {
+            return implode(' ', $validator->errors()->all());
         }
 
-        $gender = $this->normalizeGender((string) ($row['jenis_kelamin'] ?? ''));
-        if (! $gender) {
-            $this->rowErrors[] = "NIS {$nis}: Jenis Kelamin harus diisi L atau P.";
+        $nis = trim($row['nis'] ?? '');
+        $classroomName = trim($row['kelas'] ?? '');
+        $classroom = $this->classroomResolver->resolve($classroomName);
 
-            return null;
+        if ($classroom === null) {
+            return "NIS {$nis}: Kelas '{$classroomName}' tidak ditemukan. Pastikan nama kelas sama persis dengan Data Kelas.";
+        }
+
+        $gender = $this->normalizeGender($row['jenis_kelamin'] ?? '');
+        if ($gender === null) {
+            return "NIS {$nis}: Jenis Kelamin harus diisi L atau P.";
         }
 
         $student = Student::where('nis', $nis)->first() ?? new Student;
         $isNew = ! $student->exists;
 
         $student->nis = $nis;
-        $student->name = trim((string) ($row['nama_lengkap'] ?? ''));
-        $student->classroom_id = $classroomId;
+        $student->name = trim($row['nama_lengkap'] ?? '');
+        $student->classroom_id = $classroom->id;
         $student->gender = $gender;
-        $student->is_active = $this->normalizeActiveStatus((string) ($row['status_aktif'] ?? 'Aktif'));
+        $student->is_active = $this->normalizeActiveStatus($row['status_aktif'] ?? 'Aktif');
+        $student->save();
 
         $isNew ? $this->created++ : $this->updated++;
 
-        $parentPhone = trim((string) ($row['no_wa_wali'] ?? $row['no_hp_wali'] ?? ''));
-        $parentName = trim((string) ($row['nama_wali'] ?? ''));
-        if ($parentPhone !== '' || $parentName !== '') {
-            $student->save();
-            $res = ParentAccountProvisioner::findOrCreateForStudent($student, $parentPhone, $parentName);
-            $res['created'] ? $this->parentsCreated++ : $this->parentsLinked++;
+        $parentPhone = trim($row['no_wa_wali'] ?? $row['no_hp_wali'] ?? '');
+        $parentName = trim($row['nama_wali'] ?? '');
 
-            return null;
+        if ($parentPhone !== '' || $parentName !== '') {
+            $res = ParentAccountProvisioner::findOrCreateForStudent($student, $parentPhone, $parentName);
+            $parent = $res['parent'];
+            $childSummary = "{$student->name} ({$classroom->displayName()})";
+
+            if ($res['created'] && $res['password'] !== null) {
+                $this->parentsCreated++;
+                $this->createdCredentials[$parent->id] = [
+                    'role_label' => $parent->role_label,
+                    'name' => $parent->name,
+                    'context' => "Wali dari: {$childSummary}",
+                    'username' => $parent->username,
+                    'password' => $res['password'],
+                    'phone' => $parent->phone,
+                ];
+            } else {
+                $this->parentsLinked++;
+                if (isset($this->createdCredentials[$parent->id])) {
+                    $this->createdCredentials[$parent->id]['context'] .= ", {$childSummary}";
+                }
+            }
         }
 
-        return $student;
-    }
-
-    public function rules(): array
-    {
-        return [
-            'nis' => ['required', 'string', 'max:50'],
-            'nama_lengkap' => ['required', 'string', 'max:255'],
-            'kelas' => ['required', 'string'],
-            'jenis_kelamin' => ['required', 'string'],
-        ];
-    }
-
-    public function customValidationMessages(): array
-    {
-        return [
-            'nis.required' => 'NIS wajib diisi.',
-            'nama_lengkap.required' => 'Nama Lengkap wajib diisi.',
-            'kelas.required' => 'Kelas wajib diisi.',
-            'jenis_kelamin.required' => 'Jenis Kelamin wajib diisi.',
-        ];
-    }
-
-    public function onError(Throwable $e): void
-    {
-        $this->rowErrors[] = 'Terjadi kesalahan saat menyimpan salah satu baris: '.$e->getMessage();
+        return null;
     }
 
     /**
@@ -121,17 +150,11 @@ class StudentsImport implements SkipsOnError, SkipsOnFailure, ToModel, WithCusto
     }
 
     /**
-     * @return list<string> combined messages from row-level validation failures and business rule errors
+     * @return list<string>
      */
     public function allErrorMessages(): array
     {
-        $failureMessages = $this->failures()
-            ->flatMap(fn ($failure) => collect($failure->errors())->map(
-                fn ($message) => "Baris {$failure->row()}: {$message}"
-            ))
-            ->all();
-
-        return array_merge($failureMessages, $this->rowErrors);
+        return $this->rowErrors;
     }
 
     protected function normalizeGender(string $value): ?string

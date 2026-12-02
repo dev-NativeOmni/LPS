@@ -6,6 +6,7 @@
 @section('content')
 <div class="space-y-6">
     @includeWhen(session('reset_credentials'), 'partials.reset-credentials-card')
+    @includeWhen(\App\Services\ImportCredentialStore::has(), 'partials.import-credentials-banner')
 
     <!-- Top Action & Filter Bar -->
     <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
@@ -84,6 +85,15 @@
                         @csrf
                         <input type="file" name="file" accept=".xlsx,.xls,.csv" required
                             class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+
+                        <label class="flex items-start gap-2 text-xs text-slate-600 cursor-pointer">
+                            <input type="checkbox" name="auto_create_classrooms" value="1" checked class="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                            <span>Buat kelas otomatis jika nama kelas belum ada di Daftar Kelas.</span>
+                        </label>
+
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] text-slate-500">
+                            Baru mulai pakai LPS? Gunakan <a href="{{ route('onboarding-import.index') }}" class="font-semibold text-emerald-700 hover:underline">Impor Awal Lembaga (Multi-Sheet)</a> untuk mengisi Kelas, Guru, Santri, dan Wali sekaligus.
+                        </div>
 
                         <div class="flex items-center justify-end gap-2 pt-2">
                             <button type="button" @click="showImport = false" class="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-900 transition">Batal</button>

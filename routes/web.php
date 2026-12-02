@@ -11,6 +11,7 @@ use App\Http\Controllers\ImpersonationController;
 use App\Http\Controllers\InstitutionController;
 use App\Http\Controllers\ModuleSettingController;
 use App\Http\Controllers\MonthlyReportController;
+use App\Http\Controllers\OnboardingImportController;
 use App\Http\Controllers\ParentPortalController;
 use App\Http\Controllers\PasswordController;
 use App\Http\Controllers\PlatformInstitutionController;
@@ -62,6 +63,13 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/institution', [InstitutionController::class, 'edit'])->name('institution.edit');
         Route::put('/institution', [InstitutionController::class, 'update'])->name('institution.update');
+
+        // Onboarding Multi-Sheet Import
+        Route::get('/onboarding-import', [OnboardingImportController::class, 'index'])->name('onboarding-import.index');
+        Route::get('/onboarding-import/template', [OnboardingImportController::class, 'template'])->name('onboarding-import.template');
+        Route::post('/onboarding-import', [OnboardingImportController::class, 'import'])->name('onboarding-import.import');
+        Route::get('/onboarding-import/credentials', [OnboardingImportController::class, 'downloadCredentials'])->name('onboarding-import.credentials');
+        Route::post('/onboarding-import/credentials/clear', [OnboardingImportController::class, 'clearCredentials'])->name('onboarding-import.credentials.clear');
 
         // Master Data
         Route::resource('classrooms', ClassroomController::class)->except(['create', 'show', 'edit']);
