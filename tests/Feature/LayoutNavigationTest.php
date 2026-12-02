@@ -127,4 +127,21 @@ class LayoutNavigationTest extends TestCase
             $response->assertSee($institution->imageUrl('logo_path'));
         }
     }
+
+    public function test_header_displays_active_user_role_pill_and_unwrapped_logo(): void
+    {
+        $this->seed(SampleDataSeeder::class);
+        $admin = User::where('role', User::ROLE_ADMIN)->firstOrFail();
+        $institution = $admin->institution;
+        $institution->update(['logo_path' => 'institutions/test-logo.jpg']);
+
+        $response = $this->actingAs($admin)->get(route('dashboard'));
+
+        $response->assertOk();
+        $response->assertSee($admin->name);
+        $response->assertSee($admin->role_label);
+        $response->assertSee('Akun aktif: '.$admin->name.' ('.$admin->role_label.')', false);
+        $response->assertSee('<img src="'.$institution->imageUrl('logo_path').'"', false);
+        $response->assertDontSee('navbar-brand lg:hidden w-9 h-9 rounded-xl', false);
+    }
 }

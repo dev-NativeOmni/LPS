@@ -105,10 +105,6 @@
             html.sidebar-unpinned #sidebar-open-button {
                 display: inline-flex;
             }
-            /* Navbar brand only appears while the sidebar (which already shows it) is hidden */
-            html.sidebar-unpinned .navbar-brand {
-                display: flex;
-            }
         }
     </style>
 </head>
@@ -153,24 +149,15 @@
                class="fixed inset-y-0 left-0 z-50 w-64 overflow-hidden bg-slate-900 text-white flex flex-col justify-between">
             <div class="flex-1 min-h-0 flex flex-col">
                 <!-- Brand Header -->
-                <div class="px-6 py-5 border-b border-slate-800 flex items-center justify-between">
+                <div class="px-6 py-5 border-b border-slate-800 flex items-center justify-between gap-2">
                     <a href="{{ $user ? route($user->homeRouteName()) : url('/') }}" class="flex items-center gap-3 min-w-0 flex-1">
                         @php $platformLogo = \App\Models\Setting::platformLogoUrl(); @endphp
                         @if($tenant?->logo_path && $tenant->imageUrl('logo_path'))
-                            <div class="w-9 h-9 rounded-xl flex items-center justify-center bg-white shadow-lg p-1 shrink-0 overflow-hidden">
-                                <img src="{{ $tenant->imageUrl('logo_path') }}" alt="{{ $tenant->name }}" class="max-h-full max-w-full object-contain">
-                            </div>
+                            <img src="{{ $tenant->imageUrl('logo_path') }}" alt="{{ $tenant->name }}" class="h-9 w-auto max-w-[140px] object-contain shrink-0">
                         @elseif($platformLogo)
-                            <div class="w-9 h-9 rounded-xl flex items-center justify-center bg-white shadow-lg p-1 shrink-0 overflow-hidden">
-                                <img src="{{ $platformLogo }}" alt="LPS" class="max-h-full max-w-full object-contain">
-                            </div>
-                        @elseif($tenant)
-                            <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-white shadow-lg text-lg shrink-0"
-                                 style="background-color: {{ $tenant->accent_color ?: '#059669' }}; box-shadow: 0 10px 15px -3px {{ ($tenant->accent_color ?: '#059669') }}55;">
-                                {{ mb_substr($tenant->name, 0, 1) }}
-                            </div>
+                            <img src="{{ $platformLogo }}" alt="LPS" class="h-9 w-auto max-w-[140px] object-contain shrink-0">
                         @else
-                            <x-lps-logo class="w-9 h-9 rounded-xl shadow-lg shrink-0" />
+                            <img src="/favicon.png" alt="{{ $tenant?->name ?? 'LPS' }}" class="h-9 w-9 object-contain shrink-0">
                         @endif
                         <div class="min-w-0">
                             <span class="text-base font-bold tracking-tight text-white block truncate">{{ $tenant?->name ?? 'LPS' }}</span>
@@ -341,15 +328,16 @@
                                 <path stroke-linecap="round" stroke-width="2" d="M9 4v16"/>
                             </svg>
                         </button>
-                        @if($tenant?->logo_path && $tenant->imageUrl('logo_path'))
-                            <div class="navbar-brand lg:hidden w-9 h-9 rounded-xl flex items-center justify-center bg-white border border-slate-200 shadow-xs p-1 shrink-0 overflow-hidden">
-                                <img src="{{ $tenant->imageUrl('logo_path') }}" alt="{{ $tenant->name }}" class="max-h-full max-w-full object-contain">
-                            </div>
-                        @elseif($platformLogo)
-                            <div class="navbar-brand lg:hidden w-9 h-9 rounded-xl flex items-center justify-center bg-white border border-slate-200 shadow-xs p-1 shrink-0 overflow-hidden">
-                                <img src="{{ $platformLogo }}" alt="LPS" class="max-h-full max-w-full object-contain">
-                            </div>
-                        @endif
+                        <a href="{{ $user ? route($user->homeRouteName()) : url('/') }}" class="flex items-center shrink-0">
+                            @if($tenant?->logo_path && $tenant->imageUrl('logo_path'))
+                                <img src="{{ $tenant->imageUrl('logo_path') }}" alt="{{ $tenant->name }}" class="h-8 sm:h-9 w-auto max-w-[160px] object-contain">
+                            @elseif($platformLogo)
+                                <img src="{{ $platformLogo }}" alt="LPS" class="h-8 sm:h-9 w-auto max-w-[160px] object-contain">
+                            @else
+                                <img src="/favicon.png" alt="{{ $tenant?->name ?? 'LPS' }}" class="h-8 w-8 sm:h-9 sm:w-9 object-contain">
+                            @endif
+                        </a>
+                        <span class="hidden sm:block h-6 w-px bg-slate-200 shrink-0" aria-hidden="true"></span>
                         <div class="min-w-0">
                             <h1 class="text-lg sm:text-xl font-bold text-slate-900 truncate">{{ $header ?? 'Dashboard' }}</h1>
                             @if(isset($subheader))
@@ -358,13 +346,7 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-3 shrink-0">
-                        @if($tenant && ! $isSuperAdmin)
-                            <div class="navbar-brand hidden sm:flex lg:hidden items-center gap-2 pl-2.5 pr-3 py-1 rounded-xl bg-slate-100/80 border border-slate-200/80 text-xs font-semibold text-slate-700">
-                                <span class="w-2 h-2 rounded-full shrink-0" style="background-color: {{ $tenant->accent_color ?: '#059669' }}"></span>
-                                <span class="truncate max-w-[160px]">{{ $tenant->name }}</span>
-                            </div>
-                        @endif
+                    <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
                         @if($sampleReportId)
                             <a href="{{ route('reports.preview', $sampleReportId) }}" target="_blank" title="Pratinjau PDF Sampel" aria-label="Pratinjau PDF Sampel" class="inline-flex items-center gap-2 p-2 sm:px-3.5 sm:py-2 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg border border-emerald-200/80 transition">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -372,6 +354,20 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                                 </svg>
                                 <span class="hidden sm:inline">Pratinjau PDF Sampel</span>
+                            </a>
+                        @endif
+                        @if($user)
+                            <a href="{{ route('account.password.edit') }}"
+                               title="Akun aktif: {{ $user->name }} ({{ $user->role_label }})"
+                               class="inline-flex items-center gap-2 pl-2.5 pr-1.5 py-1 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200/90 transition shrink-0">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
+                                <span class="hidden sm:inline text-xs font-semibold text-slate-800 max-w-[140px] truncate">{{ $user->name }}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+                                    {{ $user->role_label }}
+                                </span>
+                                <span class="w-7 h-7 rounded-full bg-slate-900 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                                    {{ strtoupper(mb_substr($user->name, 0, 1)) }}
+                                </span>
                             </a>
                         @endif
                     </div>
