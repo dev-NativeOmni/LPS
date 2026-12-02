@@ -4,6 +4,7 @@ namespace App\Imports;
 
 use App\Models\User;
 use App\Services\ClassroomResolver;
+use Maatwebsite\Excel\Concerns\Import;
 use Maatwebsite\Excel\Concerns\SkipsUnknownSheets;
 use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
@@ -12,7 +13,7 @@ use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use Throwable;
 
-class OnboardingImport implements SkipsUnknownSheets, WithCustomValueBinder, WithMultipleSheets
+class OnboardingImport implements Import, SkipsUnknownSheets, WithCustomValueBinder, WithMultipleSheets
 {
     public ClassroomResolver $classroomResolver;
 
@@ -80,7 +81,7 @@ class OnboardingImport implements SkipsUnknownSheets, WithCustomValueBinder, Wit
         return $this->sheetMap !== [];
     }
 
-    public function onUnknownSheet($sheetName): void {}
+    public function onUnknownSheet(string|int $sheetName): void {}
 
     /**
      * @return list<string>

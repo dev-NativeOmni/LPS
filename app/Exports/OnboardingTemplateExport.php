@@ -2,9 +2,10 @@
 
 namespace App\Exports;
 
+use Maatwebsite\Excel\Concerns\Export;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
-class OnboardingTemplateExport implements WithMultipleSheets
+class OnboardingTemplateExport implements Export, WithMultipleSheets
 {
     /**
      * @return list<StaticSheetExport>
