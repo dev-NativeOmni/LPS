@@ -8,6 +8,7 @@ use App\Services\QrCodeSvg;
 use App\Services\TotpService;
 use Database\Seeders\SampleDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use InvalidArgumentException;
@@ -123,6 +124,9 @@ class SuperAdminTotpTest extends TestCase
             'totp_secret' => $secret,
             'totp_confirmed_at' => now(),
         ])->save();
+
+        $this->post(route('logout'));
+        Auth::logout();
 
         $this->post(route('login.totp'), [
             'username' => $admin->username,
