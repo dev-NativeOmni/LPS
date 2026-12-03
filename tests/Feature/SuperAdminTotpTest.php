@@ -49,6 +49,7 @@ class SuperAdminTotpTest extends TestCase
         $superAdmin = User::withoutGlobalScopes()->where('role', User::ROLE_SUPER_ADMIN)->firstOrFail();
 
         $this->get(route('login'))->assertOk()->assertDontSee('Masuk dengan Authenticator');
+        $this->get(route('gateway.index'))->assertOk()->assertDontSee('Masuk dengan Authenticator');
 
         $setupPage = $this->actingAs($superAdmin)->get(route('platform.authenticator.index'));
         $setupPage->assertOk();
@@ -73,9 +74,13 @@ class SuperAdminTotpTest extends TestCase
         $superAdmin->refresh();
         $this->assertTrue($superAdmin->hasTotpEnabled());
 
-        // Logout and confirm login screen now offers Google Authenticator toggle.
+        // Logout and confirm both login and gateway Master Control screens offer Google Authenticator.
         $this->actingAs($superAdmin)->post(route('logout'));
         $this->get(route('login'))->assertOk()->assertSee('Masuk dengan Authenticator');
+        $this->get(route('gateway.index'))
+            ->assertOk()
+            ->assertSee('Masuk dengan Authenticator')
+            ->assertSee(route('login.totp'), false);
 
         // Login with next time-step code succeeds without password.
         $nextStep = intdiv(time(), TotpService::PERIOD) + 1;

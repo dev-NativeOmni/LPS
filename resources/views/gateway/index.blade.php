@@ -8,7 +8,7 @@
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-full bg-[#F5F5F7] text-slate-900 antialiased relative overflow-x-hidden flex items-center justify-center p-4 sm:p-6" x-data="{ mode: 'token', showAdminPassword: false }">
+<body class="min-h-full bg-[#F5F5F7] text-slate-900 antialiased relative overflow-x-hidden flex items-center justify-center p-4 sm:p-6" x-data="{ mode: '{{ (old('gateway_mode') === 'admin' || old('auth_mode') === 'totp') ? 'admin' : 'token' }}', adminAuthMode: '{{ old('auth_mode', ($superAdminTotpEnabled ?? false) ? 'totp' : 'password') }}', showAdminPassword: false }">
     <!-- Subtle iOS Ambient Backdrop -->
     <div class="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
         <div class="absolute -top-32 -left-24 w-96 h-96 rounded-full bg-emerald-200/45 blur-3xl"></div>
@@ -134,8 +134,56 @@
                 </button>
             </div>
 
-            <form action="{{ route('login.post') }}" method="POST" class="space-y-4">
+            @if($errors->any())
+                <div class="px-4 py-3 bg-rose-500/10 border border-rose-500/20 text-rose-700 rounded-2xl text-xs font-medium">
+                    {{ $errors->first() }}
+                </div>
+            @endif
+
+            @if($superAdminTotpEnabled ?? false)
+                <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-[#F2F2F7] border border-slate-200/80 text-xs font-semibold">
+                    <button type="button" @click="adminAuthMode = 'totp'"
+                            :class="adminAuthMode === 'totp' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-500 hover:text-slate-900'"
+                            class="py-2 rounded-xl transition cursor-pointer">
+                        Google Authenticator
+                    </button>
+                    <button type="button" @click="adminAuthMode = 'password'"
+                            :class="adminAuthMode === 'password' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-500 hover:text-slate-900'"
+                            class="py-2 rounded-xl transition cursor-pointer">
+                        Kata Sandi
+                    </button>
+                </div>
+
+                <form x-show="adminAuthMode === 'totp'" x-cloak action="{{ route('login.totp') }}" method="POST" class="space-y-4">
+                    @csrf
+                    <input type="hidden" name="auth_mode" value="totp">
+                    <input type="hidden" name="gateway_mode" value="admin">
+
+                    <div class="rounded-2xl bg-[#F2F2F7]/90 border border-slate-200/80 overflow-hidden divide-y divide-slate-200/80 focus-within:ring-2 focus-within:ring-slate-900/30 focus-within:border-slate-500 transition">
+                        <div class="px-4 py-2.5">
+                            <label for="admin_totp_username" class="block text-[11px] font-medium text-slate-500 mb-0.5">Username Master</label>
+                            <input type="text" name="username" id="admin_totp_username" value="{{ old('username') }}" required autocomplete="username"
+                                class="w-full bg-transparent text-[15px] text-slate-900 placeholder:text-slate-400 outline-hidden"
+                                placeholder="Username super admin">
+                        </div>
+
+                        <div class="px-4 py-2.5">
+                            <label for="admin_totp_code" class="block text-[11px] font-medium text-slate-500 mb-0.5">Kode 6 Digit Google Authenticator</label>
+                            <input type="text" name="totp_code" id="admin_totp_code" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"
+                                class="w-full bg-transparent text-xl font-mono font-bold tracking-[0.35em] text-slate-900 placeholder:text-slate-400 placeholder:tracking-normal placeholder:text-[15px] placeholder:font-sans placeholder:font-normal outline-hidden"
+                                placeholder="6 digit angka">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 bg-slate-900 hover:bg-slate-800 active:scale-[0.985] text-white rounded-2xl text-[15px] font-semibold shadow-lg shadow-slate-900/20 transition cursor-pointer">
+                        Masuk dengan Authenticator
+                    </button>
+                </form>
+            @endif
+
+            <form x-show="adminAuthMode === 'password'" action="{{ route('login.post') }}" method="POST" class="space-y-4">
                 @csrf
+                <input type="hidden" name="gateway_mode" value="admin">
 
                 <div class="rounded-2xl bg-[#F2F2F7]/90 border border-slate-200/80 overflow-hidden divide-y divide-slate-200/80 focus-within:ring-2 focus-within:ring-slate-900/30 focus-within:border-slate-500 transition">
                     <div class="px-4 py-2.5">

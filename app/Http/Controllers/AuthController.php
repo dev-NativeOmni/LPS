@@ -77,7 +77,7 @@ class AuthController extends Controller
 
             return back()->withErrors([
                 'username' => "Terlalu banyak percobaan login. Silakan coba lagi dalam {$minutes} menit.",
-            ])->onlyInput('username');
+            ])->onlyInput('username', 'gateway_mode');
         }
 
         $tenantId = TenantContext::getTenantId();
@@ -93,13 +93,13 @@ class AuthController extends Controller
             if ($tenantId !== null && $user->institution_id !== null && $user->institution_id !== $tenantId && ! $user->isSuperAdmin()) {
                 return back()->withErrors([
                     'username' => 'Akun ini tidak terdaftar pada lembaga yang sedang dipilih.',
-                ])->onlyInput('username');
+                ])->onlyInput('username', 'gateway_mode');
             }
 
             if ($user->institution && ! $user->institution->is_active && Hash::check($credentials['password'], $user->password)) {
                 return back()->withErrors([
                     'username' => 'Lembaga Anda sedang dinonaktifkan. Hubungi pengelola platform.',
-                ])->onlyInput('username');
+                ])->onlyInput('username', 'gateway_mode');
             }
 
             if (Hash::check($credentials['password'], $user->password)) {
@@ -122,7 +122,7 @@ class AuthController extends Controller
 
         return back()->withErrors([
             'username' => 'Username atau kata sandi yang Anda masukkan tidak sesuai.',
-        ])->onlyInput('username');
+        ])->onlyInput('username', 'gateway_mode');
     }
 
     /**
@@ -149,6 +149,7 @@ class AuthController extends Controller
             ])->withInput([
                 'username' => $credentials['username'],
                 'auth_mode' => 'totp',
+                'gateway_mode' => $request->input('gateway_mode'),
             ]);
         }
 
@@ -183,6 +184,7 @@ class AuthController extends Controller
         ])->withInput([
             'username' => $credentials['username'],
             'auth_mode' => 'totp',
+            'gateway_mode' => $request->input('gateway_mode'),
         ]);
     }
 

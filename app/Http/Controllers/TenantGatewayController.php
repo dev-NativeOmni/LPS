@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Institution;
+use App\Models\User;
 use App\Services\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,15 +23,20 @@ class TenantGatewayController extends Controller
 
         $currentTenant = null;
         $demoInstitution = null;
+        $superAdminTotpEnabled = false;
 
         try {
             $currentTenant = TenantContext::getTenant();
             $demoInstitution = Institution::where('token', Institution::DEMO_TOKEN)->where('is_active', true)->first();
+            $superAdminTotpEnabled = TenantContext::withoutScope(fn () => User::where('role', User::ROLE_SUPER_ADMIN)
+                ->whereNotNull('totp_secret')
+                ->whereNotNull('totp_confirmed_at')
+                ->exists());
         } catch (\Throwable $e) {
             // Graceful fallback
         }
 
-        return view('gateway.index', compact('currentTenant', 'demoInstitution'));
+        return view('gateway.index', compact('currentTenant', 'demoInstitution', 'superAdminTotpEnabled'));
     }
 
     /**
