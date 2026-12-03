@@ -7,6 +7,7 @@ use App\Models\ImpersonationLog;
 use App\Models\Institution;
 use App\Models\User;
 use App\Services\TenantContext;
+use App\Services\TotpService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -31,8 +32,12 @@ class AuthController extends Controller
 
         $tenant = TenantContext::getTenant();
         $demoAccounts = $tenant?->isDemo() ? $this->demoAccounts($tenant) : collect();
+        $superAdminTotpEnabled = TenantContext::withoutScope(fn () => User::where('role', User::ROLE_SUPER_ADMIN)
+            ->whereNotNull('totp_secret')
+            ->whereNotNull('totp_confirmed_at')
+            ->exists());
 
-        return view('auth.login', compact('tenant', 'demoAccounts'));
+        return view('auth.login', compact('tenant', 'demoAccounts', 'superAdminTotpEnabled'));
     }
 
     /**
@@ -118,6 +123,67 @@ class AuthController extends Controller
         return back()->withErrors([
             'username' => 'Username atau kata sandi yang Anda masukkan tidak sesuai.',
         ])->onlyInput('username');
+    }
+
+    /**
+     * Handle Super Admin login using a 6-digit Google Authenticator (TOTP) code.
+     */
+    public function loginTotp(Request $request): RedirectResponse
+    {
+        $credentials = $request->validate([
+            'username' => ['required', 'string'],
+            'totp_code' => ['required', 'string'],
+        ], [
+            'username.required' => 'Username wajib diisi.',
+            'totp_code.required' => 'Kode 6 digit Google Authenticator wajib diisi.',
+        ]);
+
+        $remember = $request->boolean('remember');
+        $throttleKey = 'totp-login|'.Str::transliterate(Str::lower($credentials['username'])).'|'.$request->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, self::MAX_LOGIN_ATTEMPTS)) {
+            $minutes = (int) ceil(RateLimiter::availableIn($throttleKey) / 60);
+
+            return back()->withErrors([
+                'totp_code' => "Terlalu banyak percobaan login. Silakan coba lagi dalam {$minutes} menit.",
+            ])->withInput([
+                'username' => $credentials['username'],
+                'auth_mode' => 'totp',
+            ]);
+        }
+
+        $cleanUsername = strtolower(trim($credentials['username']));
+        $user = TenantContext::withoutScope(function () use ($cleanUsername) {
+            return User::whereRaw('LOWER(username) = ?', [$cleanUsername])->first();
+        });
+
+        if ($user !== null && $user->hasTotpEnabled()) {
+            $matchedStep = TotpService::verify(
+                (string) $user->totp_secret,
+                $credentials['totp_code'],
+                $user->totp_last_used_step,
+            );
+
+            if ($matchedStep !== null) {
+                $user->forceFill(['totp_last_used_step' => $matchedStep])->save();
+                RateLimiter::clear($throttleKey);
+                $request->session()->regenerate();
+                Auth::login($user, $remember);
+                TenantContext::clear();
+
+                return $this->redirectBasedOnRole($user)
+                    ->with('success', "Selamat datang kembali, {$user->name} ({$user->role_label})!");
+            }
+        }
+
+        RateLimiter::hit($throttleKey, 300);
+
+        return back()->withErrors([
+            'totp_code' => 'Username atau kode Google Authenticator tidak valid atau sudah digunakan.',
+        ])->withInput([
+            'username' => $credentials['username'],
+            'auth_mode' => 'totp',
+        ]);
     }
 
     /**

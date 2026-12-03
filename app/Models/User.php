@@ -83,6 +83,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'totp_secret',
     ];
 
     /**
@@ -95,6 +96,9 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'totp_secret' => 'encrypted',
+            'totp_confirmed_at' => 'datetime',
+            'totp_last_used_step' => 'integer',
         ];
     }
 
@@ -130,6 +134,11 @@ class User extends Authenticatable
     public function isSuperAdmin(): bool
     {
         return $this->role === self::ROLE_SUPER_ADMIN;
+    }
+
+    public function hasTotpEnabled(): bool
+    {
+        return $this->isSuperAdmin() && filled($this->totp_secret) && $this->totp_confirmed_at !== null;
     }
 
     public function isAdmin(): bool

@@ -1,0 +1,45 @@
+name: Sync Super Admin Credentials
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Ketik RESET untuk menyinkronkan ulang username & password Super Admin dari GitHub Secrets'
+        required: true
+        default: 'RESET'
+
+jobs:
+  sync:
+    if: github.event.inputs.confirm == 'RESET'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: production
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, dom, zip, intl, pdo_pgsql
+          coverage: none
+
+      - name: Cache Composer downloads
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress --no-dev --ignore-platform-req=ext-gd
+
+      - name: Sync Super Admin credentials
+        env:
+          DB_CONNECTION: pgsql
+          DB_URL: ${{ secrets.DATABASE_MIGRATION_URL }}
+          DB_SSLMODE: require
+          CACHE_STORE: array
+          SUPER_ADMIN_USERNAME: ${{ secrets.SUPER_ADMIN_USERNAME }}
+          SUPER_ADMIN_PASSWORD: ${{ secrets.SUPER_ADMIN_PASSWORD }}
+        run: php artisan app:sync-super-admin --no-interaction

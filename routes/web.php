@@ -14,6 +14,7 @@ use App\Http\Controllers\MonthlyReportController;
 use App\Http\Controllers\OnboardingImportController;
 use App\Http\Controllers\ParentPortalController;
 use App\Http\Controllers\PasswordController;
+use App\Http\Controllers\PlatformAuthenticatorController;
 use App\Http\Controllers\PlatformInstitutionController;
 use App\Http\Controllers\ReportInputController;
 use App\Http\Controllers\StudentController;
@@ -33,6 +34,7 @@ Route::get('/portal/{token}', [TenantGatewayController::class, 'direct'])->middl
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+    Route::post('/login/totp', [AuthController::class, 'loginTotp'])->middleware('throttle:15,1')->name('login.totp');
     Route::post('/login/demo/{username}', [AuthController::class, 'demoLogin'])->middleware('throttle:30,1')->name('login.demo');
 });
 
@@ -55,6 +57,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/institutions/{institution}/impersonate/{user}', [ImpersonationController::class, 'start'])->name('institutions.impersonate');
         Route::post('/settings/logo', [PlatformInstitutionController::class, 'updateLogo'])->name('settings.logo');
         Route::delete('/settings/logo', [PlatformInstitutionController::class, 'deleteLogo'])->name('settings.logo.delete');
+
+        Route::get('/authenticator', [PlatformAuthenticatorController::class, 'index'])->name('authenticator.index');
+        Route::post('/authenticator/enable', [PlatformAuthenticatorController::class, 'enable'])->name('authenticator.enable');
+        Route::post('/authenticator/regenerate', [PlatformAuthenticatorController::class, 'regenerate'])->name('authenticator.regenerate');
+        Route::delete('/authenticator', [PlatformAuthenticatorController::class, 'disable'])->name('authenticator.disable');
     });
 
     // Institution Admin: Profil Lembaga, Master Data, User Management, Siklus Laporan, Batch Export, Calendar & Schedules

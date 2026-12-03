@@ -98,52 +98,108 @@
                 </div>
             @endif
 
-            <form action="{{ route('login.post') }}" method="POST" class="space-y-4" x-data="{ showPassword: false }">
-                @csrf
-
-                <!-- iOS Grouped Inset Fields -->
-                <div class="rounded-2xl bg-[#F2F2F7]/90 border border-slate-200/80 overflow-hidden divide-y divide-slate-200/80 focus-within:ring-2 focus-within:ring-emerald-500/70 focus-within:border-emerald-500 transition">
-                    <div class="px-4 py-2.5">
-                        <label for="username" class="block text-[11px] font-medium text-slate-500 mb-0.5">Nama Pengguna (Username)</label>
-                        <input type="text" name="username" id="username" value="{{ old('username') }}" required autocomplete="username" @if($demoAccounts->isEmpty()) autofocus @endif
-                            class="w-full bg-transparent text-[15px] text-slate-900 placeholder:text-slate-400 outline-hidden"
-                            placeholder="Masukkan username">
+            <div x-data="{ authMode: '{{ old('auth_mode', 'password') }}', showPassword: false }">
+                @if($superAdminTotpEnabled ?? false)
+                    <div class="grid grid-cols-2 gap-1 p-1 mb-4 rounded-2xl bg-[#F2F2F7] border border-slate-200/80 text-xs font-semibold">
+                        <button type="button" @click="authMode = 'password'"
+                                :class="authMode === 'password' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'"
+                                class="py-2 rounded-xl transition cursor-pointer">
+                            Kata Sandi
+                        </button>
+                        <button type="button" @click="authMode = 'totp'"
+                                :class="authMode === 'totp' ? 'bg-white text-emerald-700 shadow-xs' : 'text-slate-500 hover:text-slate-800'"
+                                class="py-2 rounded-xl transition cursor-pointer">
+                            Google Authenticator
+                        </button>
                     </div>
+                @endif
 
-                    <div class="px-4 py-2.5">
-                        <label for="password" class="block text-[11px] font-medium text-slate-500 mb-0.5">Kata Sandi</label>
-                        <div class="flex items-center gap-2">
-                            <input :type="showPassword ? 'text' : 'password'" name="password" id="password" required autocomplete="current-password"
+                <form x-show="authMode === 'password'" action="{{ route('login.post') }}" method="POST" class="space-y-4">
+                    @csrf
+
+                    <!-- iOS Grouped Inset Fields -->
+                    <div class="rounded-2xl bg-[#F2F2F7]/90 border border-slate-200/80 overflow-hidden divide-y divide-slate-200/80 focus-within:ring-2 focus-within:ring-emerald-500/70 focus-within:border-emerald-500 transition">
+                        <div class="px-4 py-2.5">
+                            <label for="username" class="block text-[11px] font-medium text-slate-500 mb-0.5">Nama Pengguna (Username)</label>
+                            <input type="text" name="username" id="username" value="{{ old('username') }}" required autocomplete="username" @if($demoAccounts->isEmpty()) autofocus @endif
                                 class="w-full bg-transparent text-[15px] text-slate-900 placeholder:text-slate-400 outline-hidden"
-                                placeholder="••••••••">
-                            <button type="button" @click="showPassword = !showPassword"
-                                    :aria-label="showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'"
-                                    class="shrink-0 p-1 text-slate-400 hover:text-slate-700 transition cursor-pointer">
-                                <svg x-show="!showPassword" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                </svg>
-                                <svg x-show="showPassword" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
-                                </svg>
-                            </button>
+                                placeholder="Masukkan username">
+                        </div>
+
+                        <div class="px-4 py-2.5">
+                            <label for="password" class="block text-[11px] font-medium text-slate-500 mb-0.5">Kata Sandi</label>
+                            <div class="flex items-center gap-2">
+                                <input :type="showPassword ? 'text' : 'password'" name="password" id="password" required autocomplete="current-password"
+                                    class="w-full bg-transparent text-[15px] text-slate-900 placeholder:text-slate-400 outline-hidden"
+                                    placeholder="••••••••">
+                                <button type="button" @click="showPassword = !showPassword"
+                                        :aria-label="showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'"
+                                        class="shrink-0 p-1 text-slate-400 hover:text-slate-700 transition cursor-pointer">
+                                    <svg x-show="!showPassword" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                    </svg>
+                                    <svg x-show="showPassword" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- iOS Switch -->
-                <div class="flex items-center justify-between px-1 pt-0.5">
-                    <span class="text-[13px] text-slate-600">Ingat saya</span>
-                    <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" name="remember" class="sr-only peer">
-                        <span class="w-11 h-6 bg-slate-300/80 rounded-full peer peer-checked:bg-emerald-500 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:shadow-sm after:transition-all peer-checked:after:translate-x-5"></span>
-                    </label>
-                </div>
+                    <!-- iOS Switch -->
+                    <div class="flex items-center justify-between px-1 pt-0.5">
+                        <span class="text-[13px] text-slate-600">Ingat saya</span>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="remember" class="sr-only peer">
+                            <span class="w-11 h-6 bg-slate-300/80 rounded-full peer peer-checked:bg-emerald-500 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:shadow-sm after:transition-all peer-checked:after:translate-x-5"></span>
+                        </label>
+                    </div>
 
-                <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.985] text-white rounded-2xl text-[15px] font-semibold shadow-lg shadow-emerald-600/20 transition cursor-pointer">
-                    Masuk ke Sistem
-                </button>
-            </form>
+                    <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.985] text-white rounded-2xl text-[15px] font-semibold shadow-lg shadow-emerald-600/20 transition cursor-pointer">
+                        Masuk ke Sistem
+                    </button>
+                </form>
+
+                @if($superAdminTotpEnabled ?? false)
+                    <form x-show="authMode === 'totp'" x-cloak action="{{ route('login.totp') }}" method="POST" class="space-y-4">
+                        @csrf
+                        <input type="hidden" name="auth_mode" value="totp">
+
+                        <div class="rounded-2xl bg-[#F2F2F7]/90 border border-slate-200/80 overflow-hidden divide-y divide-slate-200/80 focus-within:ring-2 focus-within:ring-emerald-500/70 focus-within:border-emerald-500 transition">
+                            <div class="px-4 py-2.5">
+                                <label for="totp_username" class="block text-[11px] font-medium text-slate-500 mb-0.5">Username Super Admin</label>
+                                <input type="text" name="username" id="totp_username" value="{{ old('username') }}" required autocomplete="username"
+                                    class="w-full bg-transparent text-[15px] text-slate-900 placeholder:text-slate-400 outline-hidden"
+                                    placeholder="Masukkan username">
+                            </div>
+
+                            <div class="px-4 py-2.5">
+                                <label for="totp_code" class="block text-[11px] font-medium text-slate-500 mb-0.5">Kode 6 Digit Google Authenticator</label>
+                                <input type="text" name="totp_code" id="totp_code" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"
+                                    class="w-full bg-transparent text-xl font-mono font-bold tracking-[0.35em] text-slate-900 placeholder:text-slate-400 placeholder:tracking-normal placeholder:text-[15px] placeholder:font-sans placeholder:font-normal outline-hidden"
+                                    placeholder="6 digit angka">
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between px-1 pt-0.5">
+                            <span class="text-[13px] text-slate-600">Ingat saya</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" name="remember" class="sr-only peer">
+                                <span class="w-11 h-6 bg-slate-300/80 rounded-full peer peer-checked:bg-emerald-500 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:shadow-sm after:transition-all peer-checked:after:translate-x-5"></span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-500 active:scale-[0.985] text-white rounded-2xl text-[15px] font-semibold shadow-lg shadow-emerald-600/20 transition cursor-pointer">
+                            Masuk dengan Authenticator
+                        </button>
+
+                        <p class="text-[11px] text-center text-slate-400">
+                            Khusus akun Super Admin yang telah mengaktifkan Google Authenticator.
+                        </p>
+                    </form>
+                @endif
+            </div>
 
             <!-- Lupa Kata Sandi Help -->
             @php
