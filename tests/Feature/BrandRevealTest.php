@@ -12,7 +12,7 @@ class BrandRevealTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_gateway_renders_platform_lps_brand_reveal(): void
+    public function test_gateway_and_generic_login_render_platform_lps_brand_reveal(): void
     {
         $response = $this->get(route('gateway.index'));
 
@@ -22,6 +22,13 @@ class BrandRevealTest extends TestCase
         $response->assertSee('lps-reveal-piece-2', false);
         $response->assertSee('lps-reveal-piece-3', false);
         $response->assertSee('Laporan Pembelajaran Siswa');
+
+        $loginResponse = $this->get(route('login'));
+
+        $loginResponse->assertOk();
+        $loginResponse->assertSee('id="lps-intro-preloader"', false);
+        $loginResponse->assertSee('Laporan Pembelajaran Siswa');
+        $loginResponse->assertDontSee('data-only-on-reload="1"', false);
     }
 
     public function test_entering_school_portal_renders_institution_brand_reveal_with_school_name_and_logo(): void
@@ -66,11 +73,13 @@ class BrandRevealTest extends TestCase
         $firstDashboard->assertSee('id="lps-intro-preloader"', false);
         $firstDashboard->assertSee($institution->name);
         $firstDashboard->assertSee('lps-reveal-school-mark', false);
+        $firstDashboard->assertDontSee('data-only-on-reload="1"', false);
 
-        // Subsequent navigation should not replay the full-screen reveal overlay.
+        // Subsequent navigation only keeps the reveal armed for browser reload (not normal clicks).
         $secondDashboard = $this->get(route('dashboard'));
         $secondDashboard->assertOk();
-        $secondDashboard->assertDontSee('id="lps-intro-preloader"', false);
+        $secondDashboard->assertSee('id="lps-intro-preloader"', false);
+        $secondDashboard->assertSee('data-only-on-reload="1"', false);
     }
 
     public function test_super_admin_login_does_not_flash_school_portal_reveal(): void

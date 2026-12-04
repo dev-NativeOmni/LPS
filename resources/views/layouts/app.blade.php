@@ -101,8 +101,12 @@
     @endphp
 
     <div class="min-h-full" x-data="sidebarLayout()" @keydown.window="onKeydown($event)">
-        @if(session('show_portal_reveal') && $tenant)
-            <x-brand-reveal mode="institution" :institution="$tenant" />
+        @if(! $errors->any())
+            @if($tenant)
+                <x-brand-reveal mode="institution" :institution="$tenant" :only-on-reload="! session('show_portal_reveal')" />
+            @elseif($isSuperAdmin)
+                <x-brand-reveal mode="platform" :only-on-reload="true" />
+            @endif
         @endif
         <!-- Mobile backdrop -->
         <div x-show="mobileOpen" x-transition.opacity x-cloak @click="mobileOpen = false" class="fixed inset-0 z-45 bg-slate-900/50 lg:hidden" style="display: none;"></div>

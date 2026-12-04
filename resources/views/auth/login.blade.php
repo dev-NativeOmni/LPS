@@ -9,8 +9,12 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-full bg-[#F5F5F7] text-slate-900 antialiased relative overflow-x-hidden flex items-center justify-center p-4 sm:p-6">
-    @if($tenant && ! $errors->any())
-        <x-brand-reveal mode="institution" :institution="$tenant" :storage-key="session('show_portal_reveal') ? null : 'lps_portal_login_reveal_'.$tenant->token" />
+    @if(! $errors->any())
+        @if($tenant)
+            <x-brand-reveal mode="institution" :institution="$tenant" />
+        @else
+            <x-brand-reveal mode="platform" />
+        @endif
     @endif
     <!-- Subtle iOS Ambient Backdrop -->
     <div class="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden="true">

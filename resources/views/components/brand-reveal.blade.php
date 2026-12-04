@@ -1,7 +1,7 @@
 @props([
     'mode' => 'platform',
     'institution' => null,
-    'storageKey' => null,
+    'onlyOnReload' => false,
 ])
 
 @php
@@ -15,7 +15,7 @@
      class="lps-reveal"
      aria-hidden="true"
      style="--reveal-accent: {{ $accentColor }};"
-     @if($storageKey) data-storage-key="{{ $storageKey }}" @endif>
+     @if($onlyOnReload) data-only-on-reload="1" @endif>
     <div class="lps-reveal-glow"></div>
 
     <div class="lps-reveal-lockup">
@@ -79,15 +79,20 @@
             return;
         }
 
-        var key = el.getAttribute('data-storage-key');
-        if (key) {
+        if (el.getAttribute('data-only-on-reload') === '1') {
+            var navType = '';
             try {
-                if (sessionStorage.getItem(key) === '1') {
-                    el.remove();
-                    return;
+                var navEntries = performance.getEntriesByType ? performance.getEntriesByType('navigation') : [];
+                navType = navEntries.length ? navEntries[0].type : '';
+                if (!navType && performance.navigation) {
+                    navType = performance.navigation.type === 1 ? 'reload' : 'navigate';
                 }
-                sessionStorage.setItem(key, '1');
             } catch (e) {}
+
+            if (navType !== 'reload') {
+                el.remove();
+                return;
+            }
         }
 
         var finished = false;
@@ -100,13 +105,21 @@
 
         el.addEventListener('click', closeReveal);
 
-        requestAnimationFrame(function () {
+        var runIntro = function () {
             requestAnimationFrame(function () {
-                el.classList.add('stage-assemble');
+                requestAnimationFrame(function () {
+                    el.classList.add('stage-assemble');
+                });
             });
-        });
 
-        setTimeout(function () { el.classList.add('stage-expand'); }, 780);
-        setTimeout(closeReveal, 2150);
+            setTimeout(function () { el.classList.add('stage-expand'); }, 780);
+            setTimeout(closeReveal, 2150);
+        };
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', runIntro, { once: true });
+        } else {
+            runIntro();
+        }
     })();
 </script>
