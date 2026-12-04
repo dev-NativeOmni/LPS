@@ -6,6 +6,7 @@ use App\Http\Controllers\PlatformAuthenticatorController;
 use App\Models\Institution;
 use App\Models\User;
 use App\Services\QrCodeSvg;
+use App\Services\TenantContext;
 use App\Services\TotpService;
 use Database\Seeders\SampleDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
