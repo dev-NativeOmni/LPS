@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masuk - {{ $tenant?->name ?? 'LPS (Laporan Pembelajaran Siswa)' }}</title>
-    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="icon" type="image/png" href="/favicon.png?v=2">
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

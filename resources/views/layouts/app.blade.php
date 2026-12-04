@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $title ?? 'LPS - Laporan Pembelajaran Siswa' }}</title>
-    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="icon" type="image/png" href="/favicon.png?v=2">
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script>
@@ -118,7 +118,7 @@
                         @elseif($platformLogo)
                             <img src="{{ $platformLogo }}" alt="LPS" class="h-9 w-auto max-w-[175px] object-contain mix-blend-multiply">
                         @else
-                            <img src="/favicon.png" alt="{{ $tenant?->name ?? 'LPS' }}" class="h-9 w-9 object-contain">
+                            <img src="/favicon.png?v=2" alt="{{ $tenant?->name ?? 'LPS' }}" class="h-9 w-9 object-contain">
                         @endif
                     </a>
                     <button type="button" @click="toggle()"
@@ -294,7 +294,7 @@
                             @elseif($platformLogo)
                                 <img src="{{ $platformLogo }}" alt="LPS" class="h-9 w-auto max-w-[140px] object-contain mix-blend-multiply shrink-0">
                             @else
-                                <img src="/favicon.png" alt="{{ $tenant?->name ?? 'LPS' }}" class="h-8 w-8 object-contain shrink-0">
+                                <img src="/favicon.png?v=2" alt="{{ $tenant?->name ?? 'LPS' }}" class="h-8 w-8 object-contain shrink-0">
                             @endif
                             <div class="min-w-0">
                                 <span class="block text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">{{ $tenant?->name ?? 'LPS' }}</span>

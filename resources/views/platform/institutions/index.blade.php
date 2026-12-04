@@ -58,7 +58,7 @@
     <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-start gap-3.5">
-                <div class="w-14 h-14 rounded-2xl flex items-center justify-center bg-slate-900 border border-slate-800 shadow-md shrink-0 overflow-hidden {{ $platformLogoUrl ? 'p-2' : '' }}">
+                <div class="w-14 h-14 rounded-2xl flex items-center justify-center bg-white border border-slate-200 shadow-xs shrink-0 overflow-hidden {{ $platformLogoUrl ? 'p-2' : '' }}">
                     @if($platformLogoUrl)
                         <img src="{{ $platformLogoUrl }}" alt="Logo Platform LPS" class="max-h-full max-w-full object-contain">
                     @else

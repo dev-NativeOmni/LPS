@@ -1,1 +1,1 @@
-<img src="/favicon.png" alt="Logo LPS" {{ $attributes->merge(['class' => 'object-contain bg-slate-900 p-1.5']) }}>
+<img src="/favicon.png?v=2" alt="Logo LPS" {{ $attributes->merge(['class' => 'object-contain bg-white p-2']) }}>
