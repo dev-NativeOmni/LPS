@@ -35,3 +35,127 @@
 [x-cloak] {
     display: none !important;
 }
+
+/* LPS Animated Brand Mark */
+@keyframes lps-enter-up {
+    from {
+        transform: translateY(32px) scale(0.92);
+    }
+    to {
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes lps-enter-down {
+    from {
+        transform: translateY(-32px) scale(0.92);
+    }
+    to {
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes lps-enter-right {
+    from {
+        transform: translateX(-28px) scale(0.92);
+    }
+    to {
+        transform: translateX(0) scale(1);
+    }
+}
+
+@keyframes lps-float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-14px);
+    }
+}
+
+@keyframes lps-rim-pulse {
+    0%, 100% {
+        filter: brightness(1);
+    }
+    50% {
+        filter: brightness(1.12);
+    }
+}
+
+.lps-logo-animated .lps-blade-hover,
+.lps-logo-animated .lps-blade-enter,
+.lps-logo-animated .lps-blade-float {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.lps-logo-animated .lps-blade-hover {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+}
+
+.lps-logo-animated .lps-blade-1 .lps-blade-enter {
+    animation: lps-enter-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+}
+
+.lps-logo-animated .lps-blade-2 .lps-blade-enter {
+    animation: lps-enter-down 0.65s cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
+}
+
+.lps-logo-animated .lps-blade-3 .lps-blade-enter {
+    animation: lps-enter-right 0.65s cubic-bezier(0.22, 1, 0.36, 1) 220ms both;
+}
+
+.lps-logo-animated .lps-blade-1 .lps-blade-float {
+    animation: lps-float 4.5s ease-in-out 0.85s infinite;
+}
+
+.lps-logo-animated .lps-blade-2 .lps-blade-float {
+    animation: lps-float 4.5s ease-in-out 1.35s infinite;
+}
+
+.lps-logo-animated .lps-blade-3 .lps-blade-float {
+    animation: lps-float 4.5s ease-in-out 1.85s infinite;
+}
+
+.lps-logo-animated .lps-rim {
+    animation: lps-rim-pulse 4.5s ease-in-out infinite;
+    transition: filter 0.35s ease;
+}
+
+.lps-logo-animated:hover .lps-blade-1 .lps-blade-hover,
+a:hover .lps-logo-animated .lps-blade-1 .lps-blade-hover,
+button:hover .lps-logo-animated .lps-blade-1 .lps-blade-hover {
+    transform: translate(-10px, -16px);
+}
+
+.lps-logo-animated:hover .lps-blade-2 .lps-blade-hover,
+a:hover .lps-logo-animated .lps-blade-2 .lps-blade-hover,
+button:hover .lps-logo-animated .lps-blade-2 .lps-blade-hover {
+    transform: translateY(14px);
+}
+
+.lps-logo-animated:hover .lps-blade-3 .lps-blade-hover,
+a:hover .lps-logo-animated .lps-blade-3 .lps-blade-hover,
+button:hover .lps-logo-animated .lps-blade-3 .lps-blade-hover {
+    transform: translate(16px, -6px);
+}
+
+.lps-logo-animated:hover .lps-rim,
+a:hover .lps-logo-animated .lps-rim,
+button:hover .lps-logo-animated .lps-rim {
+    filter: drop-shadow(0 0 12px rgba(223, 226, 61, 0.45));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lps-logo-animated .lps-blade-enter,
+    .lps-logo-animated .lps-blade-float,
+    .lps-logo-animated .lps-rim {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .lps-logo-animated .lps-blade-hover {
+        transition: none !important;
+    }
+}

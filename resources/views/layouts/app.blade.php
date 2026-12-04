@@ -118,7 +118,7 @@
                         @elseif($platformLogo)
                             <img src="{{ $platformLogo }}" alt="LPS" class="h-9 w-auto max-w-[175px] object-contain mix-blend-multiply">
                         @else
-                            <img src="/favicon.png?v=2" alt="{{ $tenant?->name ?? 'LPS' }}" class="h-9 w-9 object-contain">
+                            <x-lps-logo class="h-9 w-9 p-0.5 bg-transparent" />
                         @endif
                     </a>
                     <button type="button" @click="toggle()"
@@ -294,7 +294,7 @@
                             @elseif($platformLogo)
                                 <img src="{{ $platformLogo }}" alt="LPS" class="h-9 w-auto max-w-[140px] object-contain mix-blend-multiply shrink-0">
                             @else
-                                <img src="/favicon.png?v=2" alt="{{ $tenant?->name ?? 'LPS' }}" class="h-8 w-8 object-contain shrink-0">
+                                <x-lps-logo class="h-8 w-8 p-0.5 bg-transparent shrink-0" />
                             @endif
                             <div class="min-w-0">
                                 <span class="block text-sm sm:text-base font-bold text-slate-900 leading-tight truncate">{{ $tenant?->name ?? 'LPS' }}</span>

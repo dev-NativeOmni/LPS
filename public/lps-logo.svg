@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Logo LPS">
+    <style>
+        @keyframes lps-enter-up {
+            from { transform: translateY(32px) scale(0.92); }
+            to { transform: translateY(0) scale(1); }
+        }
+        @keyframes lps-enter-down {
+            from { transform: translateY(-32px) scale(0.92); }
+            to { transform: translateY(0) scale(1); }
+        }
+        @keyframes lps-enter-right {
+            from { transform: translateX(-28px) scale(0.92); }
+            to { transform: translateX(0) scale(1); }
+        }
+        @keyframes lps-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-14px); }
+        }
+        @keyframes lps-rim-pulse {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.12); }
+        }
+        .lps-blade-hover, .lps-blade-enter, .lps-blade-float {
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+        .lps-blade-hover { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease; }
+        .lps-blade-1 .lps-blade-enter { animation: lps-enter-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0ms both; }
+        .lps-blade-2 .lps-blade-enter { animation: lps-enter-down 0.65s cubic-bezier(0.22, 1, 0.36, 1) 110ms both; }
+        .lps-blade-3 .lps-blade-enter { animation: lps-enter-right 0.65s cubic-bezier(0.22, 1, 0.36, 1) 220ms both; }
+        .lps-blade-1 .lps-blade-float { animation: lps-float 4.5s ease-in-out 0.85s infinite; }
+        .lps-blade-2 .lps-blade-float { animation: lps-float 4.5s ease-in-out 1.35s infinite; }
+        .lps-blade-3 .lps-blade-float { animation: lps-float 4.5s ease-in-out 1.85s infinite; }
+        .lps-rim { animation: lps-rim-pulse 4.5s ease-in-out infinite; transition: filter 0.35s ease; }
+        svg:hover .lps-blade-1 .lps-blade-hover { transform: translate(-10px, -16px); }
+        svg:hover .lps-blade-2 .lps-blade-hover { transform: translateY(14px); }
+        svg:hover .lps-blade-3 .lps-blade-hover { transform: translate(16px, -6px); }
+        svg:hover .lps-rim { filter: drop-shadow(0 0 12px rgba(223, 226, 61, 0.45)); }
+        @media (prefers-reduced-motion: reduce) {
+            .lps-blade-enter, .lps-blade-float, .lps-rim {
+                animation: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+            }
+            .lps-blade-hover { transition: none !important; }
+        }
+    </style>
+
+    <g class="lps-blade-1">
+        <g class="lps-blade-enter">
+            <g class="lps-blade-float">
+                <g class="lps-blade-hover">
+                    <path class="lps-rim" fill="#DFE23D" d="M 148 12 H 166 A 201 201 0 0 1 367 213 V 706 H 352 A 204 204 0 0 1 148 502 Z" />
+                    <path fill="#2A363F" d="M 164 34 A 203 203 0 0 1 367 237 V 698 A 203 203 0 0 1 164 495 Z" />
+                </g>
+            </g>
+        </g>
+    </g>
+
+    <g class="lps-blade-2">
+        <g class="lps-blade-enter">
+            <g class="lps-blade-float">
+                <g class="lps-blade-hover">
+                    <path class="lps-rim" fill="#DFE23D" d="M 625 329 V 811 A 212 212 0 0 1 413 1023 V 541 A 212 212 0 0 1 625 329 Z" />
+                    <path fill="#2A363F" d="M 621 337 V 798 A 203 203 0 0 1 418 1001 V 540 A 203 203 0 0 1 621 337 Z" />
+                </g>
+            </g>
+        </g>
+    </g>
+
+    <g class="lps-blade-3">
+        <g class="lps-blade-enter">
+            <g class="lps-blade-float">
+                <g class="lps-blade-hover">
+                    <path class="lps-rim" fill="#DFE23D" d="M 664 329 A 206 206 0 0 1 664 741 Z" />
+                    <path fill="#2A363F" d="M 664 337 A 196 196 0 0 1 664 729 Z" />
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>
