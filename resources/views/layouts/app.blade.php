@@ -101,6 +101,9 @@
     @endphp
 
     <div class="min-h-full" x-data="sidebarLayout()" @keydown.window="onKeydown($event)">
+        @if(session('show_portal_reveal') && $tenant)
+            <x-brand-reveal mode="institution" :institution="$tenant" />
+        @endif
         <!-- Mobile backdrop -->
         <div x-show="mobileOpen" x-transition.opacity x-cloak @click="mobileOpen = false" class="fixed inset-0 z-45 bg-slate-900/50 lg:hidden" style="display: none;"></div>
 

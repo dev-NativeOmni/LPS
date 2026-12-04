@@ -67,7 +67,9 @@ class TenantGatewayController extends Controller
 
         TenantContext::setTenant($institution);
 
-        return redirect()->route('login')->with('success', "Akses lembaga '{$institution->name}' berhasil diverifikasi. Silakan masuk dengan akun Anda.");
+        return redirect()->route('login')
+            ->with('success', "Akses lembaga '{$institution->name}' berhasil diverifikasi. Silakan masuk dengan akun Anda.")
+            ->with('show_portal_reveal', true);
     }
 
     /**
@@ -81,7 +83,9 @@ class TenantGatewayController extends Controller
             return redirect()->route('gateway.index')->with('error', "Lembaga dengan token '{$token}' tidak ditemukan.");
         }
 
-        return redirect()->route('login')->with('success', "Selamat datang di portal {$institution->name}. Silakan masuk.");
+        return redirect()->route('login')
+            ->with('success', "Selamat datang di portal {$institution->name}. Silakan masuk.")
+            ->with('show_portal_reveal', true);
     }
 
     /**

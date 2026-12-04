@@ -56,7 +56,8 @@ class AuthController extends Controller
         TenantContext::setTenant($demo);
 
         return $this->redirectBasedOnRole($user)
-            ->with('success', "Anda masuk ke lembaga demo sebagai {$user->name} ({$user->role_label}).");
+            ->with('success', "Anda masuk ke lembaga demo sebagai {$user->name} ({$user->role_label}).")
+            ->with('show_portal_reveal', true);
     }
 
     /**
@@ -113,8 +114,10 @@ class AuthController extends Controller
                     TenantContext::clear();
                 }
 
-                return $this->redirectBasedOnRole($user)
+                $redirect = $this->redirectBasedOnRole($user)
                     ->with('success', "Selamat datang kembali, {$user->name} ({$user->role_label})!");
+
+                return $user->institution ? $redirect->with('show_portal_reveal', true) : $redirect;
             }
         }
 
@@ -172,8 +175,10 @@ class AuthController extends Controller
                 Auth::login($user, $remember);
                 TenantContext::clear();
 
-                return $this->redirectBasedOnRole($user)
+                $redirect = $this->redirectBasedOnRole($user)
                     ->with('success', "Selamat datang kembali, {$user->name} ({$user->role_label})!");
+
+                return $user->institution ? $redirect->with('show_portal_reveal', true) : $redirect;
             }
         }
 

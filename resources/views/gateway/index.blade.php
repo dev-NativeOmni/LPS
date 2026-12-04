@@ -9,6 +9,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-full bg-[#F5F5F7] text-slate-900 antialiased relative overflow-x-hidden flex items-center justify-center p-4 sm:p-6" x-data="{ mode: '{{ (old('gateway_mode') === 'admin' || old('auth_mode') === 'totp') ? 'admin' : 'token' }}', adminAuthMode: '{{ old('auth_mode', ($superAdminTotpEnabled ?? false) ? 'totp' : 'password') }}', showAdminPassword: false }">
+    @if(! $errors->any() && old('gateway_mode') !== 'admin')
+        <x-brand-reveal mode="platform" />
+    @endif
     <!-- Subtle iOS Ambient Backdrop -->
     <div class="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
         <div class="absolute -top-32 -left-24 w-96 h-96 rounded-full bg-emerald-200/45 blur-3xl"></div>
