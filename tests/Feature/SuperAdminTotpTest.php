@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\PlatformAuthenticatorController;
+use App\Models\Institution;
 use App\Models\User;
 use App\Services\QrCodeSvg;
 use App\Services\TotpService;
@@ -74,13 +75,25 @@ class SuperAdminTotpTest extends TestCase
         $superAdmin->refresh();
         $this->assertTrue($superAdmin->hasTotpEnabled());
 
-        // Logout and confirm both login and gateway Master Control screens offer Google Authenticator.
+        // Logout and confirm generic login & gateway Master Control offer Google Authenticator,
+        // while the visible "Akses Super Admin" button is hidden behind the LPS logo.
         $this->actingAs($superAdmin)->post(route('logout'));
         $this->get(route('login'))->assertOk()->assertSee('Masuk dengan Authenticator');
         $this->get(route('gateway.index'))
             ->assertOk()
+            ->assertDontSee('Akses Super Admin')
+            ->assertSee("mode = (mode === 'token' ? 'admin' : 'token')", false)
             ->assertSee('Masuk dengan Authenticator')
             ->assertSee(route('login.totp'), false);
+
+        // Selecting an institution token hides Super Admin Authenticator option on /login.
+        $institution = Institution::where('is_active', true)->firstOrFail();
+        $this->get(route('gateway.direct', $institution->token))->assertRedirect(route('login'));
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertDontSee('Masuk dengan Authenticator')
+            ->assertDontSee('Google Authenticator');
+        TenantContext::clear();
 
         // Login with next time-step code succeeds without password.
         $nextStep = intdiv(time(), TotpService::PERIOD) + 1;

@@ -23,8 +23,8 @@
         <div class="text-center">
             @php $platformLogo = \App\Models\Setting::platformLogoUrl(); @endphp
             <button type="button" @click="mode = (mode === 'token' ? 'admin' : 'token')"
-                    title="Akses Platform"
-                    class="w-16 h-16 rounded-[18px] bg-white hover:scale-[1.03] active:scale-95 mx-auto flex items-center justify-center shadow-[0_14px_30px_-10px_rgba(15,23,42,0.25)] ring-1 ring-black/5 mb-4 transition cursor-pointer select-none overflow-hidden {{ $platformLogo ? 'p-2' : '' }}">
+                    aria-label="Logo LPS"
+                    class="w-16 h-16 rounded-[18px] bg-white mx-auto flex items-center justify-center shadow-[0_14px_30px_-10px_rgba(15,23,42,0.25)] ring-1 ring-black/5 mb-4 select-none overflow-hidden !cursor-default {{ $platformLogo ? 'p-2' : '' }}">
                 @if($platformLogo)
                     <img src="{{ $platformLogo }}" alt="Logo LPS" class="max-h-full max-w-full object-contain">
                 @else
@@ -108,13 +108,10 @@
                     </a>
                 @endif
 
-                <div class="flex items-center justify-between text-xs pt-0.5 px-1">
+                <div class="flex items-center justify-center text-xs pt-0.5 px-1">
                     <a href="{{ route('login') }}" class="text-slate-500 hover:text-emerald-700 font-medium transition">
                         Form Login Reguler
                     </a>
-                    <button type="button" @click="mode = 'admin'" class="text-slate-500 hover:text-slate-900 font-medium transition cursor-pointer">
-                        Akses Super Admin
-                    </button>
                 </div>
             </div>
         </div>

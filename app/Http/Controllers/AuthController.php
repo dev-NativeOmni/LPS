@@ -32,7 +32,7 @@ class AuthController extends Controller
 
         $tenant = TenantContext::getTenant();
         $demoAccounts = $tenant?->isDemo() ? $this->demoAccounts($tenant) : collect();
-        $superAdminTotpEnabled = TenantContext::withoutScope(fn () => User::where('role', User::ROLE_SUPER_ADMIN)
+        $superAdminTotpEnabled = $tenant === null && TenantContext::withoutScope(fn () => User::where('role', User::ROLE_SUPER_ADMIN)
             ->whereNotNull('totp_secret')
             ->whereNotNull('totp_confirmed_at')
             ->exists());

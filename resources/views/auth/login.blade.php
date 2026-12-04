@@ -105,8 +105,8 @@
                 </div>
             @endif
 
-            <div x-data="{ authMode: '{{ old('auth_mode', 'password') }}', showPassword: false }">
-                @if($superAdminTotpEnabled ?? false)
+            <div x-data="{ authMode: '{{ ! $tenant && ($superAdminTotpEnabled ?? false) ? old('auth_mode', 'password') : 'password' }}', showPassword: false }">
+                @if(! $tenant && ($superAdminTotpEnabled ?? false))
                     <div class="grid grid-cols-2 gap-1 p-1 mb-4 rounded-2xl bg-[#F2F2F7] border border-slate-200/80 text-xs font-semibold">
                         <button type="button" @click="authMode = 'password'"
                                 :class="authMode === 'password' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'"
@@ -168,7 +168,7 @@
                     </button>
                 </form>
 
-                @if($superAdminTotpEnabled ?? false)
+                @if(! $tenant && ($superAdminTotpEnabled ?? false))
                     <form x-show="authMode === 'totp'" x-cloak action="{{ route('login.totp') }}" method="POST" class="space-y-4">
                         @csrf
                         <input type="hidden" name="auth_mode" value="totp">
